@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useContext,
@@ -249,7 +250,7 @@ export const AuthProvider = ({
 
     toast.success("Login successful");
 
-    return true;
+    return res.data.user;
   };
 
   // CUSTOMER SIGNUP

@@ -469,7 +469,7 @@ const ProductSection = ({
             aria-label="Previous products"
             className="absolute left-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-md backdrop-blur transition hover:bg-primary hover:text-primary-foreground"
           >
-            <ChevronLeft size={19} />
+            <ChevronLeft size={19} className="h-4 w-4 text-muted-foreground animate-[bounceLeft_1.4s_ease-in-out_infinite]" />
           </button>
         )}
 
@@ -481,7 +481,7 @@ const ProductSection = ({
             aria-label="Next products"
             className="absolute right-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-md backdrop-blur transition hover:bg-primary hover:text-primary-foreground"
           >
-            <ChevronRight size={19} />
+            <ChevronRight size={19} className="h-4 w-4 text-muted-foreground animate-[bounceRight_1.4s_ease-in-out_infinite]" />
           </button>
         )}
       </div>
@@ -842,7 +842,7 @@ const BrandSection = () => {
                 aria-label="Previous brands"
                 className="absolute left-1 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border bg-white/95 text-foreground shadow-md backdrop-blur transition hover:bg-primary hover:text-white"
               >
-                <ChevronLeft size={17} />
+                <ChevronLeft size={17} className="h-4 w-4 text-muted-foreground animate-[bounceLeft_1.4s_ease-in-out_infinite]" />
               </button>
             )}
 
@@ -853,7 +853,7 @@ const BrandSection = () => {
                 aria-label="Next brands"
                 className="absolute right-1 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border bg-white/95 text-foreground shadow-md backdrop-blur transition hover:bg-primary hover:text-white"
               >
-                <ChevronRight size={17} />
+                <ChevronRight size={17} className="h-4 w-4 text-muted-foreground animate-[bounceRight_1.4s_ease-in-out_infinite]" />
               </button>
             )}
           </div>
@@ -1503,7 +1503,7 @@ const Index = () => {
                   aria-label="Previous products"
                   className="absolute left-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-md backdrop-blur transition hover:bg-primary hover:text-primary-foreground"
                 >
-                  <ChevronLeft size={19} />
+                  <ChevronLeft size={19} className="h-4 w-4 text-muted-foreground animate-[bounceLeft_1.4s_ease-in-out_infinite]" />
                 </button>
               )}
 
@@ -1515,7 +1515,7 @@ const Index = () => {
                   aria-label="Next products"
                   className="absolute right-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-md backdrop-blur transition hover:bg-primary hover:text-primary-foreground"
                 >
-                  <ChevronRight size={19} />
+                  <ChevronRight size={19}  className="h-4 w-4 text-muted-foreground animate-[bounceRight_1.4s_ease-in-out_infinite]" />
                 </button>
               )}
             </div>

@@ -23,8 +23,6 @@ const Login = () => {
         toast.error("This account is not a customer account.");
         return;
       }
-
-      toast.success("Login successful.");
       nav("/");
     } catch (err: any) {
       const status = err?.response?.status;
@@ -51,7 +49,7 @@ const Login = () => {
       {/* DESKTOP BACKGROUND */}
       <div
         className="absolute inset-0 hidden bg-cover bg-center bg-no-repeat lg:block"
-        style={{ backgroundImage: "url('public/customer-login.png')" }}
+        style={{ backgroundImage: "url('/customer-login.png')" }}
       />
 
       {/* SOFT OVERLAY */}
@@ -140,7 +138,7 @@ const Login = () => {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="Enter your email or phone number"
                       autoComplete="username"
-                      className="h-[51px] w-full rounded-[10px] border border-[#d7dfe7] bg-white pl-12 pr-4 text-[14px] text-[#172839] outline-none transition placeholder:text-[#8997a8] focus:border-primary focus:ring-2 focus:ring-primary/10"
+                      className="h-[51px] w-full rounded-[10px] border border-[#d7dfe7] bg-white pl-12 pr-4 text-base sm:text-[14px] text-[#172839] outline-none transition placeholder:text-[#8997a8] focus:border-primary focus:ring-2 focus:ring-primary/10"
                     />
                   </div>
                 </div>
@@ -161,7 +159,7 @@ const Login = () => {
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your password"
                       autoComplete="current-password"
-                      className="h-[51px] w-full rounded-[10px] border border-[#d7dfe7] bg-white pl-12 pr-12 text-[14px] text-[#172839] outline-none transition placeholder:text-[#8997a8] focus:border-primary focus:ring-2 focus:ring-primary/10"
+                      className="h-[51px] w-full rounded-[10px] border border-[#d7dfe7] bg-white pl-12 pr-12 text-base sm:text-[14px] text-[#172839] outline-none transition placeholder:text-[#8997a8] focus:border-primary focus:ring-2 focus:ring-primary/10"
                     />
 
                     <button
