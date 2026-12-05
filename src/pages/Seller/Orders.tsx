@@ -1092,7 +1092,7 @@ const Orders = () => {
                               "http"
                             )
                             ? image
-                            : `https://aestra.onrender.com${image}`
+                            : `http://127.0.0.1:8000${image}`
                           : "";
 
                       const quantity =

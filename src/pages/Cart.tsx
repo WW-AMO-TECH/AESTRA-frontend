@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 import { formatPrice } from "@/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 
-const API_IMAGE = "https://aestra.onrender.com";
+const API_IMAGE = "http://127.0.0.1:8000";
 
 const Cart = () => {
   const {
@@ -86,7 +86,7 @@ const Cart = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      <div className="container mx-auto px-3 lg:px-4 py-5 lg:py-8">
+      <div className="container mx-auto px-3 py-5 pb-28 lg:px-4 lg:py-8 lg:pb-8">
 
         {localCart.length === 0 ? (
           <div className="text-center py-20 animate-fade-in">

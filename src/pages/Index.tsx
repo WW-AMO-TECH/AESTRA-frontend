@@ -1,111 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
-import {
-  ArrowRight, ChevronLeft, ChevronRight,
-  ArrowUp,
-  CheckCircle2,
-  CreditCard,
-  Headset,
-  Mail,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Tag,
-  Truck,
-  X,
-  Zap,
-  ShoppingBag,
-  Users,
-} from "lucide-react";
 import { motion } from "framer-motion";
+import {
+  ArrowRight, ArrowUp, CheckCircle2, ChevronLeft, ChevronRight, CreditCard, Headset,
+  Mail, ShieldCheck, ShoppingBag, Sparkles, Tag, Truck, Users,
+} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import ProductCard from "@/components/ProductCard";
 import axios from "@/api/axios";
 
-const perks = [
-  { icon: Truck, title: "Fast Delivery", description: "Nationwide delivery" },
-  { icon: ShieldCheck, title: "Quality Assured", description: "Shop with confidence" },
-  { icon: CreditCard, title: "Secure Payment", description: "Protected checkout" },
-  { icon: Headset, title: "Dedicated Support", description: "We're here to help" },
-];
+const API_URL = "http://127.0.0.1:8000"; // change this for production
+const assetUrl = (path: string) => (path.startsWith("http") ? path : `${API_URL}${path}`);
 
-const brands = [
-  { name: "Dell", logo: "/dell.svg" },
-  { name: "Lenovo", logo: "/lenovo.avif" },
-  { name: "Sony", logo: "/sony.svg" },
-  { name: "JBL", logo: "/jbl.svg" },
-];
-
-type Brand = {
-  id: number;
-  name: string;
-  slug: string;
-  description?: string | null;
-  logo?: string | null;
-  website?: string | null;
-  status: boolean;
-  sort_order: number;
-};
-
-const heroSlides = [
-  {
-    badge: "NEW COLLECTION",
-    eyebrow: "Technology made for you",
-    title: "Upgrade your\ntech lifestyle.",
-    description: "Discover smartphones, laptops, audio devices and more from trusted sellers.",
-    image: "/hero-phone.png",
-    button: "Shop Phones",
-    link: "/products?category=Phones",
-  },
-  {
-    badge: "STUDENT DEAL",
-    eyebrow: "Power meets portability",
-    title: "Work smarter.\nGo further.",
-    description: "Find powerful laptops designed for school, work, creativity and everything in between.",
-    image: "/hero-laptop.png",
-    button: "Shop Laptops",
-    link: "/products?category=Laptops",
-  },
-  {
-    badge: "PREMIUM AUDIO",
-    eyebrow: "Hear every detail",
-    title: "Sound that\nmoves you.",
-    description: "Upgrade your listening experience with premium headphones and audio devices.",
-    image: "/hero-headphones.png",
-    button: "Shop Audio",
-    link: "/products?category=Headphones",
-  },
-  {
-    badge: "SMART TECHNOLOGY",
-    eyebrow: "Technology on your wrist",
-    title: "Stay connected.\nStay ahead.",
-    description: "Explore smart watches built for your everyday life, health and productivity.",
-    image: "/hero-watch.png",
-    button: "Shop Watches",
-    link: "/products?category=Smart%20Watches",
-  },
-];
-
-const dealSlides = [
-  {
-    label: "DEAL OF THE WEEK",
-    title: "Save up to 30%",
-    description: "Get more for less on selected gadgets and accessories.",
-    image: "/16 pro var.png",
-    button: "Shop Deals",
-    link: "/products?sort=deals",
-  },
-  {
-    label: "JUST DROPPED",
-    title: "Fresh tech. Fresh arrivals.",
-    description: "Explore the latest gadgets newly added to our marketplace.",
-    image: "/hero-phone.png",
-    button: "Explore New Arrivals",
-    link: "/products?sort=newest",
-  },
-];
+const WRAP = "mx-auto w-full max-w-[1500px] px-3";
+const SOFT = "bg-[#edf8f1] dark:bg-primary/10";
 
 type Product = {
   id: number;
@@ -121,375 +31,212 @@ type Product = {
   discount_percentage?: number;
 };
 
-// HERO
-const HeroCarousel = ({
-  search,
-  setSearch,
-}: {
-  search: string;
-  setSearch: React.Dispatch<React.SetStateAction<string>>;
-}) => {
-  const [emblaRef, emblaApi] = useEmblaCarousel(
-    {
-      loop: true,
-      align: "start",
-      skipSnaps: false,
-    },
-    [
-      Autoplay({
-        delay: 5000,
-        stopOnInteraction: false,
-        stopOnMouseEnter: true,
-      }),
-    ]
-  );
+type Brand = { id: number; name: string; slug: string; logo?: string | null; status: boolean };
 
-  const [selectedIndex, setSelectedIndex] = useState(0);
+/* ---------- DATA ---------- */
+const heroSlides = [
+  ["New collection", "Upgrade your tech lifestyle.", "Smartphones, laptops, audio and more from trusted sellers.", "/hero-phone.png", "Shop Phones", "Phones"],
+  ["Student deal", "Work smarter. Go further.", "Powerful laptops for school, work and creativity.", "/hero-laptop.png", "Shop Laptops", "Laptops"],
+  ["Premium audio", "Sound that moves you.", "Premium headphones and audio devices for every day.", "/hero-headphones.png", "Shop Audio", "Headphones"],
+  ["Smart technology", "Stay connected. Stay ahead.", "Smart watches built for health and productivity.", "/hero-watch.png", "Shop Watches", "Smart%20Watches"],
+];
 
-  const onSelect = useCallback(() => {
-    if (!emblaApi) return;
+const dealSlides = [
+  ["Deal of the week", "Save up to 30%", "Get more for less on selected gadgets and accessories.", "/16 pro var.png", "Shop Deals", "deals"],
+  ["Just dropped", "Fresh tech. Fresh arrivals.", "The latest gadgets newly added to our marketplace.", "/hero-phone.png", "Explore New Arrivals", "newest"],
+];
 
-    setSelectedIndex(emblaApi.selectedScrollSnap());
-  }, [emblaApi]);
+const perks = [
+  { icon: Truck, title: "Fast Delivery", description: "Nationwide delivery" },
+  { icon: ShieldCheck, title: "Quality Assured", description: "Shop with confidence" },
+  { icon: CreditCard, title: "Secure Payment", description: "Protected checkout" },
+  { icon: Headset, title: "Dedicated Support", description: "We're here to help" },
+];
+
+const categories = [
+  ["📱", "Phones", "phones"], ["💻", "Laptops", "laptops"], ["🎧", "Headphones", "headphones"],
+  ["⌚", "Smart Watches", "smart-watches"], ["🔌", "Accessories", "accessories"], ["🔊", "Speakers", "speakers"],
+  ["📷", "Cameras", "cameras"], ["📺", "TV & Home", "tv"], ["🎮", "Gaming", "gaming"],
+];
+
+const promos = [
+  ["Upgrade Your Tech", "Phones, laptops & gadgets", "/hero-phone.png", "Phones", "bg-[#e8f7df]"],
+  ["Refresh Your Style", "Fashion, shoes & bags", "/hero-headphones.png", "Fashion", "bg-[#fff0eb]"],
+  ["Make Your Home Better", "Furniture, kitchen & décor", "/hero-laptop.png", "Home%20%26%20Kitchen", "bg-[#f8f0e7]"],
+];
+
+const sellerTools = [
+  [ShoppingBag, "Product Management"], [CreditCard, "Order Management"],
+  [Sparkles, "Sales Analytics"], [Users, "Customer Management"],
+] as const;
+
+const tabs = [["New Arrival", "New Arrivals"], ["Best Seller", "Best Sellers"], ["Trending", "Trending"]];
+
+const footerLinks: Record<string, [string, string][]> = {
+  Shop: [["All Products", "/products"], ["Electronics", "/products"], ["Fashion", "/products"], ["Beauty", "/products"], ["Home & Kitchen", "/products"], ["Groceries", "/products"], ["Deals", "/products"], ["More Categories", "/categories"]],
+  "Customer Service": [["Contact Us", "/contact"], ["Help Center", "/faq"], ["Delivery Information", "/delivery"], ["Returns & Refunds", "/returns"], ["Payment Methods", "/payment-methods"]],
+  Sell: [["Become a Seller", "/seller/signup"], ["Seller Dashboard", "/seller/dashboard"], ["Seller Guidelines", "/seller/orders"], ["Seller Support", "/seller/support"]],
+  Company: [["About Us", "/about"], ["Careers", "/careers"], ["Privacy Policy", "/privacy"], ["Terms & Conditions", "/terms"]],
+};
+
+/* ---------- SHARED ---------- */
+const SectionHeader = ({ title, subtitle, children }: { title: string; subtitle: string; children?: ReactNode }) => (
+  <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
+      <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{subtitle}</p>
+    </div>
+    {children ?? (
+      <Link to="/products" className="flex items-center gap-1 text-xs font-semibold text-primary sm:text-sm">
+        View All <ArrowRight size={14} />
+      </Link>
+    )}
+  </div>
+);
+
+const Scroller = ({ children, className }: { children: ReactNode; className: string }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+
+  const update = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    setEdges({ left: el.scrollLeft > 5, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 5 });
+  }, []);
 
   useEffect(() => {
-    if (!emblaApi) return;
+    update();
+    const observer = new ResizeObserver(update);
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [children, update]);
 
-    onSelect();
-    emblaApi.on("select", onSelect);
-
-    return () => {
-      emblaApi.off("select", onSelect);
-    };
-  }, [emblaApi, onSelect]);
+  const arrow = (dir: -1 | 1) => (
+    <button
+      type="button"
+      aria-label={dir < 0 ? "Scroll left" : "Scroll right"}
+      onClick={() => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: "smooth" })}
+      className={`absolute top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border bg-background shadow-md hover:bg-primary hover:text-primary-foreground sm:flex ${dir < 0 ? "left-1" : "right-1"}`}
+    >
+      {dir < 0 ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
+    </button>
+  );
 
   return (
-    <section className="relative overflow-hidden">
-      {/* CAROUSEL */}
-      <div ref={emblaRef} className="w-full overflow-hidden">
-        <div className="flex">
-          {heroSlides.map((slide, index) => {
-            const isActive = selectedIndex === index;
+    <div className="relative">
+      <div ref={ref} onScroll={update} className={`grid snap-x snap-mandatory grid-flow-col gap-3 overflow-x-auto pb-2 scrollbar-hide ${className}`}>
+        {children}
+      </div>
+      {edges.left && arrow(-1)}
+      {edges.right && arrow(1)}
+    </div>
+  );
+};
 
-            return (
-              <div
-                key={index}
-                className="w-full min-w-0 flex-[0_0_100%]"
-              >
-                {/* HERO CARD */}
-                <div className="relative mx-auto w-full max-w-[1500px] overflow-hidden bg-[#f5f8f6] dark:bg-[#171c1b]">
-                  
-                  {/* BACKGROUND GRADIENT */}
-                  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_75%_50%,rgba(99,170,125,0.14),transparent_34%),radial-gradient(circle_at_10%_90%,rgba(99,170,125,0.06),transparent_30%)]" />
+const ProductRow = ({ products, loading }: { products: Product[]; loading: boolean }) => {
+  if (!loading && !products.length)
+    return (
+      <div className="rounded-2xl border bg-card px-5 py-12 text-center">
+        <Tag size={28} className="mx-auto text-muted-foreground/40" />
+        <p className="mt-3 text-sm text-muted-foreground">No products available here yet.</p>
+        <Link to="/products" className="mt-3 inline-block text-sm font-semibold text-primary">Browse all products</Link>
+      </div>
+    );
 
-                  {/* TOP LIGHT - DESKTOP */}
-                  <div className="pointer-events-none absolute -right-32 -top-32 hidden h-[420px] w-[420px] rounded-full bg-primary/10 blur-[100px] lg:block" />
+  return (
+    <Scroller className="auto-cols-[calc((100%-0.75rem)/2)] sm:auto-cols-[calc((100%-1.5rem)/3)] md:auto-cols-[calc((100%-2.25rem)/4)] xl:auto-cols-[calc((100%-3rem)/5)]">
+      {loading
+        ? [1, 2, 3, 4, 5].map((n) => <div key={n} className="aspect-[3/4] animate-pulse rounded-2xl bg-muted" />)
+        : products.map((p, i) => (
+            <div key={p.id} className="min-w-0 snap-start">
+              <ProductCard product={p} index={i} />
+            </div>
+          ))}
+    </Scroller>
+  );
+};
 
-                  {/* BOTTOM LIGHT - DESKTOP */}
-                  <div className="pointer-events-none absolute -bottom-40 left-[35%] hidden h-[360px] w-[360px] rounded-full bg-primary/10 blur-[110px] lg:block" />
+/* ---------- CAROUSELS ---------- */
+const useCarousel = (delay: number) => {
+  const [ref, api] = useEmblaCarousel({ loop: true }, [Autoplay({ delay, stopOnInteraction: false, stopOnMouseEnter: true })]);
+  const [index, setIndex] = useState(0);
 
-                  {/* SUBTLE GRID - DESKTOP */}
-                  <div className="pointer-events-none absolute inset-0 hidden opacity-[0.025] [background-image:linear-gradient(to_right,#000_1px,transparent_1px),linear-gradient(to_bottom,#000_1px,transparent_1px)] [background-size:40px_40px] lg:block" />
+  useEffect(() => {
+    if (!api) return;
+    const onSelect = () => setIndex(api.selectedScrollSnap());
+    api.on("select", onSelect);
+    return () => void api.off("select", onSelect);
+  }, [api]);
 
-                  {/* HERO CONTENT */}
-                  <div className="relative grid min-h-[calc(100vh-150px)] grid-cols-1 lg:min-h-[calc(100vh-120px)] lg:grid-cols-[1.05fr_0.95fr]">
+  return { ref, api, index };
+};
 
-                    {/* LEFT CONTENT */}
-                    <motion.div
-                      initial={false}
-                      animate={
-                        isActive
-                          ? {
-                              opacity: 1,
-                              x: 0,
-                            }
-                          : {
-                              opacity: 0,
-                              x: -20,
-                            }
-                      }
-                      transition={{
-                        duration: 0.45,
-                        ease: "easeOut",
-                      }}
-                      className="relative z-10 flex flex-col justify-center px-6 pb-14 pt-12 sm:px-10 lg:px-14 lg:py-12 xl:px-20"
-                    >
-                      {/* BADGE */}
-                      <div className="mb-4 flex">
-                        <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-1.5">
-                          <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(99,170,125,0.8)]" />
+const Hero = () => {
+  const { ref, api, index } = useCarousel(5000);
 
-                          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary sm:text-[11px]">
-                            {slide.badge}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* EYEBROW */}
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground sm:text-xs">
-                        {slide.eyebrow}
-                      </p>
-
-                      {/* TITLE */}
-                      <h1 className="mt-3 max-w-2xl whitespace-pre-line text-[2.5rem] font-bold leading-[0.96] tracking-[-0.055em] text-foreground sm:text-5xl lg:text-[3.8rem] xl:text-[4.5rem]">
-                        {slide.title}
-                      </h1>
-
-                      {/* DESCRIPTION */}
-                      <p className="mt-5 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base lg:text-[16px] lg:leading-7">
-                        {slide.description}
-                      </p>
-
-                      {/* CTA */}
-                      <div className="mt-7 flex">
-                        <Link
-                          to={slide.link}
-                          className="group inline-flex items-center gap-3 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_10px_30px_rgba(99,170,125,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_35px_rgba(99,170,125,0.3)]"
-                        >
-                          {slide.button}
-
-                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15">
-                            <ArrowRight
-                              size={15}
-                              className="transition-transform duration-300 group-hover:translate-x-0.5"
-                            />
-                          </span>
-                        </Link>
-                      </div>
-
-                      {/* TRUST FEATURES */}
-                      <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-muted-foreground sm:text-xs">
-                        <span className="flex items-center gap-1.5">
-                          <CheckCircle2 size={14} className="text-primary" />
-                          Quality products
-                        </span>
-
-                        <span className="h-3 w-px bg-border" />
-
-                        <span className="flex items-center gap-1.5">
-                          <ShieldCheck size={14} className="text-primary" />
-                          Secure checkout
-                        </span>
-                      </div>
-                    </motion.div>
-
-                    {/* RIGHT PRODUCT AREA */}
-                    <div className="relative flex min-h-[260px] items-center justify-center px-6 pb-14 lg:min-h-0 lg:px-10 lg:pb-0">
-
-                      {/* PRODUCT SPOTLIGHT */}
-                      <div className="absolute h-[210px] w-[210px] rounded-full bg-white/70 shadow-[0_0_60px_rgba(99,170,125,0.12)] sm:h-[280px] sm:w-[280px] lg:h-[380px] lg:w-[380px] lg:shadow-[0_0_100px_rgba(99,170,125,0.18)]" />
-
-                      {/* OUTER RING */}
-                      <div className="absolute h-[250px] w-[250px] rounded-full border border-primary/10 sm:h-[330px] sm:w-[330px] lg:h-[440px] lg:w-[440px]" />
-
-                      {/* INNER RING */}
-                      <div className="absolute h-[190px] w-[190px] rounded-full border border-primary/10 sm:h-[260px] sm:w-[260px] lg:h-[330px] lg:w-[330px]" />
-
-                      {/* PRODUCT */}
-                      <motion.img
-                        src={slide.image}
-                        alt={slide.title}
-                        loading={index === 0 ? "eager" : "lazy"}
-                        decoding="async"
-                        initial={false}
-                        animate={
-                          isActive
-                            ? {
-                                opacity: 1,
-                                x: 0,
-                                scale: 1,
-                              }
-                            : {
-                                opacity: 0,
-                                x: 20,
-                                scale: 0.97,
-                              }
-                        }
-                        transition={{
-                          duration: 0.45,
-                          ease: [0.22, 1, 0.36, 1],
-                        }}
-                        className="relative z-10 h-[220px] w-full object-contain drop-shadow-[0_18px_25px_rgba(0,0,0,0.14)] sm:h-[290px] lg:h-[380px] lg:drop-shadow-[0_25px_35px_rgba(0,0,0,0.18)] xl:h-[430px]"
-                      />
-
-                      {/* FLOATING DECORATION */}
-                      <div className="absolute right-[12%] top-[18%] hidden h-3 w-3 rounded-full bg-primary/50 shadow-[0_0_15px_rgba(99,170,125,0.5)] lg:block" />
-
-                      <div className="absolute bottom-[22%] left-[12%] hidden h-2 w-2 rounded-full bg-primary/40 lg:block" />
-                    </div>
-                  </div>
-
-                  {/* CAROUSEL NAVIGATION */}
-                  <div className="absolute bottom-5 left-6 right-6 flex items-center justify-between sm:left-10 sm:right-10 lg:left-14 lg:right-14 xl:left-20 xl:right-20">
-                    
-                    {/* SLIDE COUNT */}
-                    <div className="hidden items-center gap-2 text-[10px] font-medium tracking-wider text-muted-foreground sm:flex">
-                      <span className="font-semibold text-foreground">
-                        {String(selectedIndex + 1).padStart(2, "0")}
-                      </span>
-
-                      <span className="h-px w-6 bg-border" />
-
-                      <span>
-                        {String(heroSlides.length).padStart(2, "0")}
-                      </span>
-                    </div>
-
-                    {/* DOTS */}
-                    <div className="mx-auto flex items-center gap-2 sm:mx-0">
-                      {heroSlides.map((_, dotIndex) => (
-                        <button
-                          key={dotIndex}
-                          type="button"
-                          aria-label={`Go to slide ${dotIndex + 1}`}
-                          onClick={() => emblaApi?.scrollTo(dotIndex)}
-                          className={`h-1.5 rounded-full transition-all duration-300 ${
-                            selectedIndex === dotIndex
-                              ? "w-9 bg-primary"
-                              : "w-1.5 bg-muted-foreground/25 hover:bg-muted-foreground/50"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  </div>
+  return (
+    <section className={`pt-3 sm:pt-5`}>
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#f5f8f6] to-[#e3f3e9] dark:from-[#171c1b] dark:to-[#1d2a24]">
+        <div ref={ref} className="overflow-hidden">
+          <div className="flex">
+            {heroSlides.map(([badge, title, text, image, cta, slug], i) => (
+              <div key={slug} className="grid min-w-0 flex-[0_0_100%] items-center gap-2 px-5 pb-14 pt-6 text-center md:min-h-[420px] md:grid-cols-2 md:gap-6 md:px-10 md:text-left lg:min-h-[500px] lg:px-16">
+                <img
+                  src={image}
+                  alt=""
+                  loading={i ? "lazy" : "eager"}
+                  className="h-48 w-full object-contain drop-shadow-2xl sm:h-64 md:order-2 md:h-80 lg:h-[400px]"
+                />
+                <div className={`transition duration-500 ${index === i ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}>
+                  <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-primary">{badge}</span>
+                  <h1 className="mx-auto mt-3 max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:mx-0 lg:text-6xl">{title}</h1>
+                  <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground md:mx-0 lg:text-base">{text}</p>
+                  <Link to={`/products?category=${slug}`} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition hover:-translate-y-0.5">
+                    {cta} <ArrowRight size={16} />
+                  </Link>
                 </div>
               </div>
-            );
-          })}
+            ))}
+          </div>
+        </div>
+        <div className="absolute inset-x-0 bottom-3 flex justify-center">
+          {heroSlides.map((slide, i) => (
+            <button key={slide[5]} type="button" aria-label={`Go to slide ${i + 1}`} onClick={() => api?.scrollTo(i)} className="p-1.5">
+              <span className={`block h-1.5 rounded-full transition-all ${index === i ? "w-8 bg-primary" : "w-1.5 bg-muted-foreground/30"}`} />
+            </button>
+          ))}
         </div>
       </div>
     </section>
   );
 };
 
-// PRODUCT SECTION
-const ProductSection = ({
-  title,
-  subtitle,
-  products,
-}: {
-  title: string;
-  subtitle?: string;
-  products: Product[];
-}) => {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-
-  const updateScroll = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-
-    setCanScrollLeft(el.scrollLeft > 5);
-    setCanScrollRight(
-      el.scrollLeft + el.clientWidth < el.scrollWidth - 5
-    );
-  };
-
-  useEffect(() => {
-    updateScroll();
-
-    const el = scrollRef.current;
-    if (!el) return;
-
-    el.addEventListener("scroll", updateScroll);
-    window.addEventListener("resize", updateScroll);
-
-    return () => {
-      el.removeEventListener("scroll", updateScroll);
-      window.removeEventListener("resize", updateScroll);
-    };
-  }, [products]);
-
-  const scrollProducts = (direction: "left" | "right") => {
-    const el = scrollRef.current;
-    if (!el) return;
-
-    el.scrollBy({
-      left: direction === "right" ? el.clientWidth * 0.8 : -el.clientWidth * 0.8,
-      behavior: "smooth",
-    });
-  };
-
-  if (!products.length) return null;
+const DealBanner = () => {
+  const { ref } = useCarousel(5500);
 
   return (
-    <section className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-4 lg:py-6">
-      {/* HEADER */}
-      <div className="mb-6 flex items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="h-5 w-1 rounded-full bg-primary" />
-
-            <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-              {title}
-            </h2>
-          </div>
-
-          {subtitle && (
-            <p className="mt-1.5 pl-3 text-xs text-muted-foreground sm:text-sm">
-              {subtitle}
-            </p>
-          )}
-        </div>
-
-        <Link
-          to="/products"
-          className="group flex shrink-0 items-center gap-1 text-xs font-semibold text-primary sm:text-sm"
-        >
-          View All
-          <ArrowRight
-            size={15}
-            className="transition group-hover:translate-x-1"
-          />
-        </Link>
-      </div>
-
-      {/* PRODUCTS */}
-      <div className="relative">
-        <div
-          ref={scrollRef}
-          className="flex gap-3 overflow-x-auto pb-3 scrollbar-hide sm:gap-4 lg:gap-5"
-        >
-          {products.map((product, index) => (
-            <div
-              key={product.id}
-              className="w-[calc(50%-6px)] shrink-0 sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] lg:w-[calc(20%-16px)]"
-            >
-              <ProductCard product={product} index={index} />
+    <section className={`${WRAP} py-5`}>
+      <div ref={ref} className="overflow-hidden rounded-3xl bg-foreground text-background">
+        <div className="flex">
+          {dealSlides.map(([label, title, text, image, cta, sort]) => (
+            <div key={sort} className="flex min-w-0 flex-[0_0_100%] flex-col items-center gap-4 p-6 text-center sm:flex-row sm:p-10 sm:text-left lg:px-16">
+              <div className="flex-1">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-primary">{label}</p>
+                <h2 className="mt-2 text-2xl font-bold sm:text-3xl lg:text-5xl">{title}</h2>
+                <p className="mt-2 text-sm opacity-70">{text}</p>
+                <Link to={`/products?sort=${sort}`} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-background px-5 py-3 text-sm font-semibold text-foreground">
+                  {cta} <ArrowRight size={16} />
+                </Link>
+              </div>
+              <img src={image} alt="" loading="lazy" className="h-44 w-full min-w-0 object-contain drop-shadow-2xl sm:h-56 sm:flex-1 lg:h-72" />
             </div>
           ))}
         </div>
-
-        {/* LEFT BUTTON */}
-        {canScrollLeft && (
-          <button
-            type="button"
-            onClick={() => scrollProducts("left")}
-            aria-label="Previous products"
-            className="absolute left-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-md backdrop-blur transition hover:bg-primary hover:text-primary-foreground"
-          >
-            <ChevronLeft size={19} className="h-4 w-4 text-muted-foreground animate-[bounceLeft_1.4s_ease-in-out_infinite]" />
-          </button>
-        )}
-
-        {/* RIGHT BUTTON */}
-        {canScrollRight && (
-          <button
-            type="button"
-            onClick={() => scrollProducts("right")}
-            aria-label="Next products"
-            className="absolute right-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-md backdrop-blur transition hover:bg-primary hover:text-primary-foreground"
-          >
-            <ChevronRight size={19} className="h-4 w-4 text-muted-foreground animate-[bounceRight_1.4s_ease-in-out_infinite]" />
-          </button>
-        )}
       </div>
     </section>
   );
 };
 
-// CATEGORY SECTION
 const CategorySection = () => (
   <section className="mx-auto max-w-[1500px] px-2 py-4 sm:px-6 lg:px-5 lg:py-10">
     {/* HEADER */}
@@ -557,153 +304,23 @@ const CategorySection = () => (
   </section>
 );
 
-// DEAL BANNER
-const DealBanner = () => {
-  const [dealRef] = useEmblaCarousel(
-    { loop: true, align: "start" },
-    [Autoplay({ delay: 5500, stopOnInteraction: false })]
-  );
-
-  return (
-    <section className="py-5 sm:py-8">
-      <div ref={dealRef} className="overflow-hidden">
-        <div className="flex">
-          {dealSlides.map((slide, index) => (
-            <div
-              key={index}
-              className="min-w-full px-4 sm:px-6 lg:px-1"
-            >
-              <div className="relative mx-auto flex max-w-[1500px] overflow-hidden rounded-[2rem] bg-foreground text-background">
-                <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
-                <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
-
-                <div className="relative z-10 flex w-full flex-col sm:flex-row sm:items-center">
-                  <div className="flex-1 px-6 py-9 sm:px-10 lg:px-16 lg:py-14">
-                    <div className="flex items-center gap-2">
-                      <Zap size={15} className="text-primary" fill="currentColor" />
-                      <span className="text-[10px] font-bold tracking-[0.2em] text-primary">
-                        {slide.label}
-                      </span>
-                    </div>
-
-                    <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl md:text-wrap">
-                      {slide.title}
-                    </h2>
-
-                    <p className="mt-3 max-w-lg text-sm leading-6 text-background/60 sm:text-base">
-                      {slide.description}
-                    </p>
-
-                    <Link
-                      to={slide.link}
-                      className="group mt-6 inline-flex items-center gap-2 rounded-xl bg-background px-5 py-3 text-sm font-semibold text-foreground transition hover:-translate-y-0.5"
-                    >
-                      {slide.button}
-                      <ArrowRight
-                        size={16}
-                        className="transition group-hover:translate-x-1"
-                      />
-                    </Link>
-                  </div>
-
-                  <div className="flex h-60 flex-1 items-center justify-center px-6 pb-6 sm:h-64 sm:px-8 sm:pb-0 lg:h-80">
-                    <img
-                      src={slide.image}
-                      alt={slide.title}
-                      className="relative z-10 h-full w-full object-contain drop-shadow-2xl transition duration-500 hover:scale-105"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
+const Promos = () => (
+  <section className={`${WRAP} grid gap-3 py-6 md:grid-cols-3`}>
+    {promos.map(([title, text, image, slug, color]) => (
+      <Link key={slug} to={`/products?category=${slug}`} className={`group relative flex min-h-[150px] items-center overflow-hidden rounded-2xl p-5 text-slate-900 ${color}`}>
+        <div className="relative z-10 w-3/5 md:w-2/3 xl:w-3/5">
+          <h3 className="text-base font-bold lg:text-lg">{title}</h3>
+          <p className="mt-1 text-xs text-slate-600">{text}</p>
+          <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white">Shop Now <ArrowRight size={12} /></span>
         </div>
-      </div>
-    </section>
-  );
-};
-
-// PROMOTIONAL BANNERS
-const PromotionalBanners = () => (
-  <section className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8">
-    <div className="grid gap-4 md:grid-cols-3">
-      <Link
-        to="/products?category=Phones"
-        className="group relative min-h-[145px] overflow-hidden rounded-xl bg-[#e8f7df] p-6"
-      >
-        <div className="relative z-10 max-w-[55%]">
-          <h3 className="text-lg font-bold">Upgrade Your Tech</h3>
-
-          <p className="mt-1 text-[10px] text-muted-foreground">
-            Latest phones, laptops & gadgets
-          </p>
-
-          <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-primary px-4 py-2 text-[10px] font-semibold text-primary-foreground">
-            Shop Now
-            <ArrowRight size={12} />
-          </span>
-        </div>
-
-        <img
-          src="/hero-phone.png"
-          alt=""
-          className="absolute -bottom-5 right-0 h-36 w-44 object-contain transition duration-500 group-hover:scale-105"
-        />
+        <img src={image} alt="" loading="lazy" className="absolute bottom-0 right-1 h-32 w-2/5 object-contain transition group-hover:scale-105 md:w-1/3 xl:w-2/5" />
       </Link>
-
-      <Link
-        to="/products?category=Fashion"
-        className="group relative min-h-[145px] overflow-hidden rounded-xl bg-[#fff0eb] p-6"
-      >
-        <div className="relative z-10 max-w-[55%]">
-          <h3 className="text-lg font-bold">Refresh Your Style</h3>
-
-          <p className="mt-1 text-[10px] text-muted-foreground">
-            Fashion, shoes, bags & accessories
-          </p>
-
-          <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-[#e85b48] px-4 py-2 text-[10px] font-semibold text-white">
-            Shop Now
-            <ArrowRight size={12} />
-          </span>
-        </div>
-
-        <img
-          src="/hero-headphones.png"
-          alt=""
-          className="absolute -bottom-4 right-0 h-36 w-44 object-contain transition duration-500 group-hover:scale-105"
-        />
-      </Link>
-
-      <Link
-        to="/products?category=Home%20%26%20Kitchen"
-        className="group relative min-h-[145px] overflow-hidden rounded-xl bg-[#f8f0e7] p-6"
-      >
-        <div className="relative z-10 max-w-[55%]">
-          <h3 className="text-lg font-bold">Make Your Home Better</h3>
-
-          <p className="mt-1 text-[10px] text-muted-foreground">
-            Furniture, kitchen & home décor
-          </p>
-
-          <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-[#9b6b37] px-4 py-2 text-[10px] font-semibold text-white">
-            Shop Now
-            <ArrowRight size={12} />
-          </span>
-        </div>
-
-        <img
-          src="/hero-laptop.png"
-          alt=""
-          className="absolute -bottom-4 right-0 h-36 w-44 object-contain transition duration-500 group-hover:scale-105"
-        />
-      </Link>
-    </div>
+    ))}
   </section>
 );
 
 // BRANDS
-const BrandSection = () => {
+const Brands = () => {
   const [brands, setBrands] = useState<Brand[]>([]);
   const [loading, setLoading] = useState(true);
   const brandRef = useRef<HTMLDivElement>(null);
@@ -1123,258 +740,87 @@ const Newsletter = () => (
   </section>
 );
 
-// BACK TO TOP
-const BackToTop = () => {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setVisible(window.scrollY > 500);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    handleScroll();
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
-
-  if (!visible) return null;
-
-  return (
-    <button
-      type="button"
-      onClick={scrollToTop}
-      aria-label="Back to top"
-      className="fixed bottom-5 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:bottom-7 sm:right-7"
-    >
-      <ArrowUp size={18} />
-    </button>
-  );
-};
-
-// FOOTER
 const Footer = () => (
   <footer className="bg-[#20272e] text-white">
-    <div className="mx-auto max-w-[1500px] px-5 pt-8 pb-5 sm:px-8 lg:px-10">
-      <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
-        <div className="col-span-2 sm:col-span-1">
-          <Link to="/">
-            <img
-              src="/LOGO-footer.png"
-              alt="SHOP2EASY Logo"
-              className="h-8 w-auto object-contain"
-            />
-          </Link>
-
-          <p className="mt-3 max-w-xs text-[10px] leading-5 text-white/60">
-            Your trusted online marketplace for quality products from trusted sellers.
-          </p>
-
-          <div className="mt-4 flex gap-3 text-white/60">
-            <span>𝕏</span>
-            <span>f</span>
-            <span>◎</span>
-            <span>▶</span>
-            <span>♪</span>
-          </div>
+    <div className={`${WRAP} py-8`}>
+      <div className="grid grid-cols-2 gap-6 md:grid-cols-4 lg:grid-cols-5">
+        <div className="col-span-2 md:col-span-4 lg:col-span-1">
+          <Link to="/"><img src="/LOGO-footer.png" alt="SHOP2EASY" className="h-8 w-auto" /></Link>
+          <p className="mt-3 max-w-xs text-xs leading-5 text-white/60">Your trusted online marketplace for quality products from trusted sellers.</p>
+          <div className="mt-4 flex gap-4 text-white/60">{["𝕏", "f", "◎", "▶", "♪"].map((s) => <span key={s}>{s}</span>)}</div>
         </div>
-
-        <div>
-          <h3 className="text-xs font-semibold">Shop</h3>
-
-          <div className="mt-3 flex flex-col gap-2 text-[10px] text-white/60">
-            <Link to="/products">All Products</Link>
-            <Link to="/products">Electronics</Link>
-            <Link to="/products">Fashion</Link>
-            <Link to="/products">Beauty</Link>
-            <Link to="/products">Home & Kitchen</Link>
-            <Link to="/products">Groceries</Link>
-            <Link to="/products">Deals</Link>
-            <Link to="/categories">More Categories</Link>
+        {Object.entries(footerLinks).map(([heading, links]) => (
+          <div key={heading}>
+            <h3 className="text-sm font-semibold">{heading}</h3>
+            <div className="mt-3 flex flex-col items-start gap-2.5 text-xs text-white/60">
+              {links.map(([label, to]) => <Link key={label} to={to} className="hover:text-white">{label}</Link>)}
+            </div>
           </div>
-        </div>
-
-        <div>
-          <h3 className="text-xs font-semibold">Customer Service</h3>
-
-          <div className="mt-3 flex flex-col gap-2 text-[10px] text-white/60">
-            <Link to="/contact">Contact Us</Link>
-            <Link to="/faq">Help Center</Link>
-            <Link to="/delivery">Delivery Information</Link>
-            <Link to="/returns">Returns & Refunds</Link>
-            <Link to="/payment-methods">Payment Methods</Link>
-          </div>
-        </div>
-
-        <div>
-          <h3 className="text-xs font-semibold">Sell</h3>
-
-          <div className="mt-3 flex flex-col gap-2 text-[10px] text-white/60">
-            <Link to="/seller/signup">Become a Seller</Link>
-            <Link to="/seller/dashboard">Seller Dashboard</Link>
-            <Link to="/seller/orders">Seller Guidelines</Link>
-            <Link to="/seller/support">Seller Support</Link>
-          </div>
-        </div>
-
-        <div>
-          <h3 className="text-xs font-semibold">Company</h3>
-
-          <div className="mt-3 flex flex-col gap-2 text-[10px] text-white/60">
-            <Link to="/about">About Us</Link>
-            <Link to="/careers">Careers</Link>
-            <Link to="/privacy">Privacy Policy</Link>
-            <Link to="/terms">Terms & Conditions</Link>
-          </div>
-        </div>
+        ))}
       </div>
-
-      <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-4 text-[9px] text-white/40 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-4 text-[11px] text-white/50 md:flex-row md:justify-between">
         <p>© 2026 SHOP2EASY. All rights reserved.</p>
-
-        <div className="flex gap-4">
-          <span>Trust</span>
-          <span>Variety</span>
-          <span>Convenience</span>
-          <span>Affordability</span>
-          <span>Premium Quality</span>
-        </div>
+        <p>Trust · Variety · Convenience · Affordability · Premium Quality</p>
       </div>
     </div>
   </footer>
 );
 
-// MAIN PAGE
+const BackToTop = () => {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > 500);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  if (!visible) return null;
+
+  return (
+    <button type="button" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="fixed bottom-5 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
+      <ArrowUp size={18} />
+    </button>
+  );
+};
+
+/* ---------- PAGE ---------- */
 const Index = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [activeTab, setActiveTab] = useState<"new" | "best" | "trending">("new");
-  const discoverRef = useRef<HTMLDivElement>(null);
-  const [canDiscoverLeft, setCanDiscoverLeft] = useState(false);
-  const [canDiscoverRight, setCanDiscoverRight] = useState(false);
+  const [tab, setTab] = useState(tabs[0][0]);
 
   useEffect(() => {
-    fetchProducts();
+    axios
+      .get("/products")
+      .then(({ data }) => {
+        const list = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
+        setProducts(
+          list.map((p: any): Product => ({
+            id: Number(p.id),
+            name: p.name,
+            price: Number(p.price),
+            tag: p.tag,
+            image: p.images?.length ? assetUrl(p.images[0].image_url) : "/placeholder.png",
+            brand: { name: p.brand?.name, logo_url: p.brand?.logo_url },
+            rating: p.rating ?? null,
+            reviews_count: p.reviews_count ?? 0,
+            condition: p.condition === "original" ? "Original" : "Refurbished",
+            grade: p.grade,
+            discount_percentage: Number(p.discount_percentage) || 0,
+          }))
+        );
+      })
+      .catch((error) => console.error("Failed to fetch products:", error))
+      .finally(() => setLoading(false));
   }, []);
 
-  const fetchProducts = async () => {
-    try {
-      const response = await axios.get("/products");
-
-      const productsData = Array.isArray(response.data)
-        ? response.data
-        : Array.isArray(response.data?.data)
-        ? response.data.data
-        : [];
-
-      const transformed: Product[] = productsData.map((product: any) => ({
-        id: Number(product.id),
-        name: product.name,
-        price: Number(product.price),
-        tag: product.tag,
-        image: product.images?.length
-          ? `https://aestra.onrender.com${product.images[0].image_url}`
-          : "/placeholder.png",
-        brand: {
-          name: product.brand?.name,
-          logo_url: product.brand?.logo_url,
-        },
-        rating: product.rating ?? null,
-        reviews_count: product.reviews_count ?? 0,
-        condition:
-          product.condition === "original"
-            ? "Original"
-            : "Refurbished",
-        grade: product.grade,
-        discount_percentage:
-          Number(product.discount_percentage) || 0,
-      }));
-
-      setProducts(transformed);
-    } catch (error) {
-      console.error("Failed to fetch products:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const featuredProducts = products.slice(0, 4);
-
-  const newArrivalProducts = products
-    .filter((product) => product.tag === "New Arrival")
-    .slice(0, 4);
-
-  const bestSellerProducts = products
-    .filter((product) => product.tag === "Best Seller")
-    .slice(0, 4);
-
-  const trendingProducts = products
-    .filter((product) => product.tag === "Trending")
-    .slice(0, 4);
-
-  const displayedProducts =
-    activeTab === "new"
-      ? newArrivalProducts
-      : activeTab === "best"
-      ? bestSellerProducts
-      : trendingProducts;
-
-  const updateDiscoverScroll = () => {
-  const el = discoverRef.current;
-    if (!el) return;
-
-    setCanDiscoverLeft(el.scrollLeft > 5);
-    setCanDiscoverRight(
-      el.scrollLeft + el.clientWidth < el.scrollWidth - 5
-    );
-  };
-
-  const scrollDiscover = (direction: "left" | "right") => {
-    const el = discoverRef.current;
-    if (!el) return;
-
-    el.scrollBy({
-      left:
-        direction === "right"
-          ? el.clientWidth * 0.8
-          : -el.clientWidth * 0.8,
-      behavior: "smooth",
-    });
-  };
-
-  useEffect(() => {
-    updateDiscoverScroll();
-
-    const el = discoverRef.current;
-    if (!el) return;
-
-    el.addEventListener("scroll", updateDiscoverScroll);
-    window.addEventListener("resize", updateDiscoverScroll);
-
-    return () => {
-      el.removeEventListener("scroll", updateDiscoverScroll);
-      window.removeEventListener("resize", updateDiscoverScroll);
-    };
-  }, [displayedProducts, activeTab]);
-
   return (
-    <div className="min-h-screen w-full">
+    <div className="min-h-screen w-full md:pb-0">
       <Navbar />
-
-      <div className="mx-auto w-full max-w-[1500px] overflow-x-hidden">
-        <HeroCarousel
-          search={search}
-          setSearch={setSearch}
-        />
-
+      <main>
+        <Hero />
         {/* PERKS */}
         <section className="px-4 sm:px-6 lg:px-10">
           <div>
@@ -1402,153 +848,32 @@ const Index = () => {
             </div>
           </div>
         </section>
-
-        {/* FEATURED PRODUCTS */}
-        {!loading ? (
-          <ProductSection
-            title="Featured Products"
-            subtitle="Handpicked gadgets worth checking out."
-            products={featuredProducts}
-          />
-        ) : (
-          <section className="py-16 text-center text-sm text-muted-foreground">
-            Loading products...
-          </section>
-        )}
-
-        <CategorySection />
-
-        <DealBanner />
-
-        {/* DISCOVER MORE */}
-        <section className="mx-auto max-w-[1500px] px-4 py-2 sm:px-6 lg:px-4 lg:py-4">
-          <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <Sparkles size={19} className="text-primary" />
-
-                <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-                  Discover More
-                </h2>
-              </div>
-
-              <p className="mt-1.5 text-xs text-muted-foreground sm:text-sm">
-                Find something you'll love.
-              </p>
-            </div>
-
-            <div className="flex w-fit max-w-full overflow-x-auto rounded-full bg-secondary p-1 scrollbar-hide">
-              <button
-                type="button"
-                onClick={() => setActiveTab("new")}
-                className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${
-                  activeTab === "new"
-                    ? "bg-primary text-primary-foreground shadow"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                New Arrivals
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("best")}
-                className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${
-                  activeTab === "best"
-                    ? "bg-primary text-primary-foreground shadow"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Best Sellers
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("trending")}
-                className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${
-                  activeTab === "trending"
-                    ? "bg-primary text-primary-foreground shadow"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Trending
-              </button>
-            </div>
-          </div>
-
-          {!loading && displayedProducts.length > 0 ? (
-            <div className="relative">
-              <div
-                ref={discoverRef}
-                className="flex gap-3 overflow-x-auto pb-3 scrollbar-hide sm:gap-4 lg:gap-5"
-              >
-                {displayedProducts.map((product, index) => (
-                  <div
-                    key={product.id}
-                    className="w-[calc(50%-6px)] shrink-0 sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] lg:w-[calc(20%-16px)]"
-                  >
-                    <ProductCard
-                      product={product}
-                      index={index}
-                    />
-                  </div>
-                ))}
-              </div>
-
-              {/* LEFT */}
-              {canDiscoverLeft && (
-                <button
-                  type="button"
-                  onClick={() => scrollDiscover("left")}
-                  aria-label="Previous products"
-                  className="absolute left-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-md backdrop-blur transition hover:bg-primary hover:text-primary-foreground"
-                >
-                  <ChevronLeft size={19} className="h-4 w-4 text-muted-foreground animate-[bounceLeft_1.4s_ease-in-out_infinite]" />
-                </button>
-              )}
-
-              {/* RIGHT */}
-              {canDiscoverRight && (
-                <button
-                  type="button"
-                  onClick={() => scrollDiscover("right")}
-                  aria-label="Next products"
-                  className="absolute right-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-md backdrop-blur transition hover:bg-primary hover:text-primary-foreground"
-                >
-                  <ChevronRight size={19}  className="h-4 w-4 text-muted-foreground animate-[bounceRight_1.4s_ease-in-out_infinite]" />
-                </button>
-              )}
-            </div>
-          ) : !loading ? (
-            <div className="rounded-2xl border bg-card px-5 py-16 text-center">
-              <Tag
-                size={30}
-                className="mx-auto text-muted-foreground/40"
-              />
-
-              <p className="mt-3 text-sm text-muted-foreground">
-                No products available in this section yet.
-              </p>
-
-              <Link
-                to="/products"
-                className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary"
-              >
-                Browse all products
-                <ArrowRight size={15} />
-              </Link>
-            </div>
-          ) : null}
+        <section className={`${WRAP} py-6`}>
+          <SectionHeader title="Featured Products" subtitle="Handpicked gadgets worth checking out." />
+          <ProductRow loading={loading} products={products.slice(0, 10)} />
         </section>
-
-        <PromotionalBanners />
-        <BrandSection />
+        <CategorySection />
+        <DealBanner />
+        <section className={`${WRAP} py-6`}>
+          <SectionHeader title="Discover More" subtitle="Find something you'll love.">
+            <div className="flex max-w-full overflow-x-auto rounded-full bg-secondary p-1 scrollbar-hide">
+              {tabs.map(([value, label]) => (
+                <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)} className={`whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold sm:px-4 sm:text-sm ${tab === value ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground"}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </SectionHeader>
+          <ProductRow key={tab} loading={loading} products={products.filter((p) => p.tag === tab).slice(0, 10)} />
+        </section>
+        <Promos />
+        <Brands />
         <SellerBanner />
         <AppBanner />
         <Newsletter />
-        <Footer />
-        <BackToTop />
-      </div>
+      </main>
+      <Footer />
+      <BackToTop />
     </div>
   );
 };
