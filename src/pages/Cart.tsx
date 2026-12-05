@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 import { formatPrice } from "@/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 
-const API_IMAGE = "http://127.0.0.1:8000";
+const API_IMAGE = "https://aestra.onrender.com";
 
 const Cart = () => {
   const {

@@ -11,7 +11,7 @@ import Navbar from "@/components/Navbar";
 import ProductCard from "@/components/ProductCard";
 import axios from "@/api/axios";
 
-const API_URL = "http://127.0.0.1:8000"; // change this for production
+const API_URL = "https://aestra.onrender.com"; // change this for production
 const assetUrl = (path: string) => (path.startsWith("http") ? path : `${API_URL}${path}`);
 
 const WRAP = "mx-auto w-full max-w-[1500px] px-3";

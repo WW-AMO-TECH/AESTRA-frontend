@@ -733,7 +733,7 @@ const Dashboard = () => {
                       className="flex items-center gap-3"
                     >
                       <img
-                        src={`http://127.0.0.1:8000${item.product?.images?.[0]?.image_url}`}
+                        src={`https://aestra.onrender.com${item.product?.images?.[0]?.image_url}`}
                         alt={item.product?.name || "Product"}
                         className="h-12 w-12 rounded-lg border border-border object-cover"
                       />
@@ -811,7 +811,7 @@ const Dashboard = () => {
             >
               <div className="relative aspect-square bg-secondary">
                 <img
-                  src={`http://127.0.0.1:8000${item.product?.images?.[0]?.image_url}`}
+                  src={`https://aestra.onrender.com${item.product?.images?.[0]?.image_url}`}
                   alt={item.product?.name || "Product"}
                   className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                 />
