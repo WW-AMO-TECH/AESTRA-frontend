@@ -8,6 +8,7 @@ import {
   Mail, ShieldCheck, ShoppingBag, Sparkles, Tag, Truck, Users,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
 import axios from "@/api/axios";
 
@@ -53,31 +54,24 @@ const perks = [
   { icon: Headset, title: "Dedicated Support", description: "We're here to help" },
 ];
 
-const categories = [
-  ["📱", "Phones", "phones"], ["💻", "Laptops", "laptops"], ["🎧", "Headphones", "headphones"],
-  ["⌚", "Smart Watches", "smart-watches"], ["🔌", "Accessories", "accessories"], ["🔊", "Speakers", "speakers"],
-  ["📷", "Cameras", "cameras"], ["📺", "TV & Home", "tv"], ["🎮", "Gaming", "gaming"],
-];
+// const categories = [
+//   ["📱", "Phones", "phones"], ["💻", "Laptops", "laptops"], ["🎧", "Headphones", "headphones"],
+//   ["⌚", "Smart Watches", "smart-watches"], ["🔌", "Accessories", "accessories"], ["🔊", "Speakers", "speakers"],
+//   ["📷", "Cameras", "cameras"], ["📺", "TV & Home", "tv"], ["🎮", "Gaming", "gaming"],
+// ];
 
 const promos = [
   ["Upgrade Your Tech", "Phones, laptops & gadgets", "/hero-phone.png", "Phones", "bg-[#e8f7df]"],
-  ["Refresh Your Style", "Fashion, shoes & bags", "/hero-headphones.png", "Fashion", "bg-[#fff0eb]"],
+  ["Refresh Your Style", "Fashion, shoes & bags", "/Fashion.png", "Fashion", "bg-[#fff0eb]"],
   ["Make Your Home Better", "Furniture, kitchen & décor", "/hero-laptop.png", "Home%20%26%20Kitchen", "bg-[#f8f0e7]"],
 ];
 
-const sellerTools = [
-  [ShoppingBag, "Product Management"], [CreditCard, "Order Management"],
-  [Sparkles, "Sales Analytics"], [Users, "Customer Management"],
-] as const;
+// const sellerTools = [
+//   [ShoppingBag, "Product Management"], [CreditCard, "Order Management"],
+//   [Sparkles, "Sales Analytics"], [Users, "Customer Management"],
+// ] as const;
 
 const tabs = [["New Arrival", "New Arrivals"], ["Best Seller", "Best Sellers"], ["Trending", "Trending"]];
-
-const footerLinks: Record<string, [string, string][]> = {
-  Shop: [["All Products", "/products"], ["Electronics", "/products"], ["Fashion", "/products"], ["Beauty", "/products"], ["Home & Kitchen", "/products"], ["Groceries", "/products"], ["Deals", "/products"], ["More Categories", "/categories"]],
-  "Customer Service": [["Contact Us", "/contact"], ["Help Center", "/faq"], ["Delivery Information", "/delivery"], ["Returns & Refunds", "/returns"], ["Payment Methods", "/payment-methods"]],
-  Sell: [["Become a Seller", "/seller/signup"], ["Seller Dashboard", "/seller/dashboard"], ["Seller Guidelines", "/seller/orders"], ["Seller Support", "/seller/support"]],
-  Company: [["About Us", "/about"], ["Careers", "/careers"], ["Privacy Policy", "/privacy"], ["Terms & Conditions", "/terms"]],
-};
 
 /* ---------- SHARED ---------- */
 const SectionHeader = ({ title, subtitle, children }: { title: string; subtitle: string; children?: ReactNode }) => (
@@ -175,7 +169,7 @@ const Hero = () => {
   const { ref, api, index } = useCarousel(5000);
 
   return (
-    <section className={`pt-3 sm:pt-5`}>
+    <section>
       <div className="relative overflow-hidden bg-gradient-to-br from-[#f5f8f6] to-[#e3f3e9] dark:from-[#171c1b] dark:to-[#1d2a24]">
         <div ref={ref} className="overflow-hidden">
           <div className="flex">
@@ -287,11 +281,6 @@ const CategorySection = () => (
             <span className="transition-transform duration-300 group-hover:scale-110">
               {icon}
             </span>
-
-            {/* NUMBER */}
-            <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-background text-[7px] font-bold text-muted-foreground/50 ring-1 ring-border/50">
-              {String(index + 1).padStart(2, "0")}
-            </span>
           </div>
 
           {/* NAME */}
@@ -304,28 +293,205 @@ const CategorySection = () => (
   </section>
 );
 
-const Promos = () => (
-  <section className={`${WRAP} grid gap-3 py-6 md:grid-cols-3`}>
-    {promos.map(([title, text, image, slug, color]) => (
-      <Link key={slug} to={`/products?category=${slug}`} className={`group relative flex min-h-[150px] items-center overflow-hidden rounded-2xl p-5 text-slate-900 ${color}`}>
-        <div className="relative z-10 w-3/5 md:w-2/3 xl:w-3/5">
-          <h3 className="text-base font-bold lg:text-lg">{title}</h3>
-          <p className="mt-1 text-xs text-slate-600">{text}</p>
-          <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white">Shop Now <ArrowRight size={12} /></span>
-        </div>
-        <img src={image} alt="" loading="lazy" className="absolute bottom-0 right-1 h-32 w-2/5 object-contain transition group-hover:scale-105 md:w-1/3 xl:w-2/5" />
-      </Link>
-    ))}
-  </section>
-);
+const Promos = () => {
+  const christmasStyles = [
+    {
+      card: "border-red-200 bg-gradient-to-br from-[#fff0ed] via-[#ffe1dc] to-[#f4bdb5]",
+      badge: "bg-red-700 text-white",
+      button: "bg-red-700 hover:bg-red-800",
+      accent: "from-red-700 via-amber-400 to-red-700",
+      label: "🎅 CHRISTMAS SALE",
+    },
+    {
+      card: "border-emerald-800/20 bg-gradient-to-br from-[#064e3b] via-[#087451] to-[#0d6046]",
+      badge: "bg-white/15 text-white",
+      button: "bg-white text-emerald-900 hover:bg-emerald-50",
+      accent: "from-emerald-900 via-amber-300 to-emerald-900",
+      label: "🎄 FESTIVE PICKS",
+    },
+    {
+      card: "border-amber-200 bg-gradient-to-br from-[#fff8e7] via-[#f9e8bf] to-[#eacb87]",
+      badge: "bg-amber-700 text-white",
+      button: "bg-amber-700 text-white hover:bg-amber-800",
+      accent: "from-amber-600 via-yellow-200 to-amber-600",
+      label: "✨ HOLIDAY SPECIAL",
+    },
+  ];
+
+  const snowflakes = ["❄", "✳", "❅", "❄", "✧", "❅"];
+
+  return (
+    <section className={`${WRAP} py-7`} style={{ background: "var(--gradient-hero)" }}>
+      <div className="grid gap-4 md:grid-cols-3">
+
+        {promos.map(([title, text, image, slug], index) => {
+          const style = christmasStyles[index % 3];
+          const isRed = index % 3 === 0;
+          const isGreen = index % 3 === 1;
+          const isGold = index % 3 === 2;
+
+          return (
+            <Link
+              key={slug}
+              to={`/products?category=${slug}`}
+              className={`group relative flex min-h-[185px] items-center overflow-hidden rounded-2xl border ${style.card} p-5 shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-xl`}
+            >
+
+              {/* ANIMATED SNOWFALL */}
+              {snowflakes.map((flake, i) => (
+                <span
+                  key={i}
+                  className={`pointer-events-none absolute z-[1] select-none ${
+                    isGreen
+                      ? "text-white/70"
+                      : "text-slate-500/25"
+                  } animate-christmas-snow`}
+                  style={{
+                    left: `${12 + i * 15}%`,
+                    top: "-20px",
+                    fontSize: `${12 + (i % 3) * 5}px`,
+                    animationDelay: `${i * 1.1}s`,
+                    animationDuration: `${5 + (i % 3) * 2}s`,
+                  }}
+                >
+                  {flake}
+                </span>
+              ))}
+
+              {/* RED CARD: CHRISTMAS LIGHTS */}
+              {isRed && (
+                <>
+                  <div className="pointer-events-none absolute left-0 right-0 top-0 flex justify-around">
+                    {["#dc2626", "#eab308", "#16a34a", "#dc2626", "#eab308"].map(
+                      (color, i) => (
+                        <span
+                          key={i}
+                          className="h-5 w-3 rounded-b-full shadow-sm animate-christmas-light"
+                          style={{
+                            background: color,
+                            animationDelay: `${i * 0.25}s`,
+                          }}
+                        />
+                      )
+                    )}
+                  </div>
+
+                  {/* HANGING ORNAMENTS */}
+                  <span className="absolute right-10 top-0 h-9 w-px bg-red-700/40" />
+                  <span className="absolute right-[34px] top-9 h-7 w-7 rounded-full border-2 border-amber-400 bg-gradient-to-br from-red-400 to-red-800 shadow-lg animate-christmas-sway" />
+
+                  <span className="absolute bottom-3 left-3 text-2xl opacity-50 animate-christmas-float">
+                    🎁
+                  </span>
+
+                  <span className="absolute right-1/3 top-8 text-xl text-amber-500/70 animate-christmas-twinkle">
+                    ✨
+                  </span>
+                </>
+              )}
+
+              {/* GREEN CARD: CHRISTMAS TREE */}
+              {isGreen && (
+                <>
+                  <span className="pointer-events-none absolute right-2 top-2 text-5xl opacity-30 animate-christmas-sway">
+                    🎄
+                  </span>
+
+                  <span className="pointer-events-none absolute bottom-2 left-2 text-3xl opacity-40 animate-christmas-float">
+                    🎁
+                  </span>
+
+                  <span className="pointer-events-none absolute right-1/3 top-5 text-amber-300 animate-christmas-twinkle">
+                    ✨
+                  </span>
+
+                  <span className="pointer-events-none absolute bottom-8 right-1/3 text-white/60 animate-christmas-twinkle">
+                    ✧
+                  </span>
+
+                  <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full border border-white/10" />
+                  <div className="pointer-events-none absolute -right-5 -top-5 h-24 w-24 rounded-full border border-white/10" />
+                </>
+              )}
+
+              {/* GOLD CARD: GIFT & SPARKLES */}
+              {isGold && (
+                <>
+                  <span className="pointer-events-none absolute right-4 top-2 text-3xl animate-christmas-float">
+                    🎀
+                  </span>
+
+                  <span className="pointer-events-none absolute bottom-2 right-1/3 text-3xl animate-christmas-float">
+                    🎁
+                  </span>
+
+                  {["✦", "✧", "✨", "✦"].map((spark, i) => (
+                    <span
+                      key={i}
+                      className="pointer-events-none absolute text-amber-600/60 animate-christmas-twinkle"
+                      style={{
+                        left: `${40 + i * 12}%`,
+                        top: `${15 + (i % 2) * 55}%`,
+                        animationDelay: `${i * 0.5}s`,
+                      }}
+                    >
+                      {spark}
+                    </span>
+                  ))}
+
+                  <div className="pointer-events-none absolute -right-8 -bottom-10 h-32 w-32 rounded-full border-[12px] border-amber-500/10" />
+                </>
+              )}
+
+              {/* CONTENT */}
+              <div className="relative z-10 w-3/5 md:w-2/3 xl:w-3/5">
+
+                <span className={`mb-2 inline-flex rounded-full px-2.5 py-1 text-[9px] font-extrabold tracking-wider ${style.badge}`}>
+                  {style.label}
+                </span>
+
+                <h3 className={`text-base font-extrabold leading-tight lg:text-lg ${
+                  isGreen ? "text-white" : "text-slate-900"
+                }`}>
+                  {title}
+                </h3>
+
+                <p className={`mt-1 text-xs leading-5 ${
+                  isGreen ? "text-white/75" : "text-slate-700"
+                }`}>
+                  {text}
+                </p>
+
+                <span className={`mt-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold shadow-md transition-all duration-300 group-hover:gap-3 ${style.button}`}>
+                  Shop Now
+                  <ArrowRight size={13} />
+                </span>
+              </div>
+
+              {/* PRODUCT IMAGE */}
+              <img
+                src={image}
+                alt=""
+                loading="lazy"
+                className="absolute bottom-0 right-1 z-[2] h-32 w-2/5 object-contain transition-transform duration-700 ease-out group-hover:scale-110 group-hover:-rotate-2 md:w-1/3 xl:w-2/5"
+              />
+
+              {/* BOTTOM FESTIVE STRIPE */}
+              <div className={`absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r ${style.accent}`} />
+
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+};
 
 // BRANDS
 const Brands = () => {
   const [brands, setBrands] = useState<Brand[]>([]);
   const [loading, setLoading] = useState(true);
-  const brandRef = useRef<HTMLDivElement>(null);
-  const [canBrandLeft, setCanBrandLeft] = useState(false);
-  const [canBrandRight, setCanBrandRight] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     const fetchBrands = async () => {
@@ -347,91 +513,46 @@ const Brands = () => {
     fetchBrands();
   }, []);
 
-  const updateBrandScroll = () => {
-    const el = brandRef.current;
-    if (!el) return;
-
-    setCanBrandLeft(el.scrollLeft > 5);
-    setCanBrandRight(
-      el.scrollLeft + el.clientWidth < el.scrollWidth - 5
-    );
-  };
-
-  useEffect(() => {
-    updateBrandScroll();
-
-    const el = brandRef.current;
-    if (!el) return;
-
-    el.addEventListener("scroll", updateBrandScroll);
-    window.addEventListener("resize", updateBrandScroll);
-
-    return () => {
-      el.removeEventListener("scroll", updateBrandScroll);
-      window.removeEventListener("resize", updateBrandScroll);
-    };
-  }, [brands]);
-
-  const scrollBrands = (direction: "left" | "right") => {
-    const el = brandRef.current;
-    if (!el) return;
-
-    el.scrollBy({
-      left:
-        direction === "right"
-          ? el.clientWidth * 0.75
-          : -el.clientWidth * 0.75,
-      behavior: "smooth",
-    });
-  };
-
   if (!loading && !brands.length) return null;
 
+  // Duplicate brands for seamless infinite scrolling
+  const repeatedBrands = [...brands, ...brands, ...brands];
+
   return (
-    <section className="border-y py-8 sm:py-10">
+    <section className="overflow-hidden py-4 sm:py-6">
       <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-10 xl:px-16">
-        {/* HEADER */}
-        <div className="mb-5 flex items-end justify-between">
-          <div>
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-primary sm:text-xs">
-              Trusted names
-            </p>
-
-            <h2 className="text-lg font-bold sm:text-2xl">
-              Shop Top Brands
-            </h2>
-          </div>
-
-          <Link
-            to="/products"
-            className="flex items-center gap-1 text-xs font-semibold text-primary sm:text-sm"
-          >
-            Explore Brands
-            <ArrowRight size={14} />
-          </Link>
-        </div>
-
-        {/* BRANDS */}
         {loading ? (
-          <div className="flex gap-3 overflow-hidden sm:gap-4">
+          <div className="flex gap-3 overflow-hidden">
             {[1, 2, 3, 4, 5].map((item) => (
               <div
                 key={item}
-                className="h-16 w-[110px] shrink-0 animate-pulse rounded-xl bg-white/70 sm:h-20 sm:w-[140px]"
+                className="h-16 w-[90px] shrink-0 animate-pulse rounded-xl bg-white/70 sm:h-20 sm:w-[120px]"
               />
             ))}
           </div>
         ) : (
-          <div className="relative">
+          <div
+            className="relative overflow-hidden"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onTouchStart={() => setIsPaused(true)}
+            onTouchEnd={() => setIsPaused(false)}
+          >
+            {/* LEFT FADE */}
+            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-background to-transparent sm:w-12" />
+
+            {/* MOVING TRACK */}
             <div
-              ref={brandRef}
-              className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide sm:gap-4"
+              className="flex w-max animate-brands-marquee"
+              style={{
+                animationPlayState: isPaused ? "paused" : "running",
+              }}
             >
-              {brands.map((brand) => (
+              {repeatedBrands.map((brand, index) => (
                 <Link
-                  key={brand.id}
+                  key={`${brand.id}-${index}`}
                   to={`/products?brand=${encodeURIComponent(brand.slug)}`}
-                  className="group flex h-16 w-[110px] shrink-0 items-center justify-centerpx-4 transition duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md sm:h-20 sm:w-[140px] sm:rounded-2xl sm:px-5"
+                  className="group mx-1.5 flex h-16 w-[90px] shrink-0 items-center justify-center sm:mx-2.5 sm:h-20 sm:w-[120px]"
                 >
                   {brand.logo ? (
                     <img
@@ -441,10 +562,11 @@ const Brands = () => {
                           : `https://aestra.onrender.com/storage/${brand.logo}`
                       }
                       alt={brand.name}
-                      className="max-h-8 max-w-[80px] object-contain transition duration-300 group-hover:scale-105 sm:max-h-10 sm:max-w-[100px]"
+                      loading="lazy"
+                      className="max-h-9 max-w-[85px] object-contain opacity-95 grayscale-[15%] transition-all duration-500 ease-out group-hover:scale-110 group-hover:opacity-100 group-hover:grayscale-0 sm:max-h-10 sm:max-w-[105px]"
                     />
                   ) : (
-                    <span className="truncate text-xs font-semibold text-slate-600 sm:text-sm">
+                    <span className="text-xs font-semibold text-slate-500 transition-all duration-300 group-hover:scale-110 group-hover:text-primary sm:text-sm">
                       {brand.name}
                     </span>
                   )}
@@ -452,27 +574,8 @@ const Brands = () => {
               ))}
             </div>
 
-            {canBrandLeft && (
-              <button
-                type="button"
-                onClick={() => scrollBrands("left")}
-                aria-label="Previous brands"
-                className="absolute left-1 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border bg-white/95 text-foreground shadow-md backdrop-blur transition hover:bg-primary hover:text-white"
-              >
-                <ChevronLeft size={17} className="h-4 w-4 text-muted-foreground animate-[bounceLeft_1.4s_ease-in-out_infinite]" />
-              </button>
-            )}
-
-            {canBrandRight && (
-              <button
-                type="button"
-                onClick={() => scrollBrands("right")}
-                aria-label="Next brands"
-                className="absolute right-1 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border bg-white/95 text-foreground shadow-md backdrop-blur transition hover:bg-primary hover:text-white"
-              >
-                <ChevronRight size={17} className="h-4 w-4 text-muted-foreground animate-[bounceRight_1.4s_ease-in-out_infinite]" />
-              </button>
-            )}
+            {/* RIGHT FADE */}
+            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-background to-transparent sm:w-12" />
           </div>
         )}
       </div>
@@ -482,7 +585,7 @@ const Brands = () => {
 
 // SELLER BANNER
 const SellerBanner = () => (
-  <section className="mx-auto max-w-[1500px] px-4 py-5 sm:px-6 lg:px-8">
+  <section className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-8 pt-10">
     <div className="relative overflow-hidden rounded-2xl bg-[#eef8f1] px-6 py-8 sm:px-10 lg:px-12">
       <div className="absolute -bottom-24 -left-10 h-60 w-60 rounded-full bg-primary/10" />
       <div className="absolute -right-20 -top-28 h-72 w-72 rounded-full bg-primary/10" />
@@ -645,11 +748,11 @@ const AppBanner = () => (
               repeatDelay: 2,
               ease: "easeInOut",
             }}
-            className="relative h-32 w-20 rotate-[-8deg] rounded-2xl border-4 border-slate-800 bg-white shadow-xl"
+            className="relative h-34 w-20 rotate-[-8deg] rounded-2xl border-4 border-slate-800 bg-white shadow-xl"
           >
             <div className="mx-auto mt-2 h-1 w-7 rounded-full bg-slate-300" />
 
-            <div className="mt-5 grid grid-cols-2 gap-1 p-2">
+            <div className="mt-2 grid grid-cols-2 gap-1 p-2">
               {[1, 2, 3, 4, 5, 6].map((item) => (
                 <div
                   key={item}
@@ -740,32 +843,6 @@ const Newsletter = () => (
   </section>
 );
 
-const Footer = () => (
-  <footer className="bg-[#20272e] text-white">
-    <div className={`${WRAP} py-8`}>
-      <div className="grid grid-cols-2 gap-6 md:grid-cols-4 lg:grid-cols-5">
-        <div className="col-span-2 md:col-span-4 lg:col-span-1">
-          <Link to="/"><img src="/LOGO-footer.png" alt="SHOP2EASY" className="h-8 w-auto" /></Link>
-          <p className="mt-3 max-w-xs text-xs leading-5 text-white/60">Your trusted online marketplace for quality products from trusted sellers.</p>
-          <div className="mt-4 flex gap-4 text-white/60">{["𝕏", "f", "◎", "▶", "♪"].map((s) => <span key={s}>{s}</span>)}</div>
-        </div>
-        {Object.entries(footerLinks).map(([heading, links]) => (
-          <div key={heading}>
-            <h3 className="text-sm font-semibold">{heading}</h3>
-            <div className="mt-3 flex flex-col items-start gap-2.5 text-xs text-white/60">
-              {links.map(([label, to]) => <Link key={label} to={to} className="hover:text-white">{label}</Link>)}
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-4 text-[11px] text-white/50 md:flex-row md:justify-between">
-        <p>© 2026 SHOP2EASY. All rights reserved.</p>
-        <p>Trust · Variety · Convenience · Affordability · Premium Quality</p>
-      </div>
-    </div>
-  </footer>
-);
-
 const BackToTop = () => {
   const [visible, setVisible] = useState(false);
 
@@ -779,7 +856,7 @@ const BackToTop = () => {
   if (!visible) return null;
 
   return (
-    <button type="button" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="fixed bottom-5 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
+    <button type="button" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="fixed bottom-20 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
       <ArrowUp size={18} />
     </button>
   );
@@ -821,33 +898,7 @@ const Index = () => {
       <Navbar />
       <main>
         <Hero />
-        {/* PERKS */}
-        <section className="px-4 sm:px-6 lg:px-10">
-          <div>
-            <div className="flex overflow-x-auto scrollbar-hide lg:grid lg:grid-cols-4">
-              {perks.map((perk) => (
-                <div
-                  key={perk.title}
-                  className="flex min-w-[235px] flex-1 items-center gap-3 border-r px-5 py-5 last:border-r-0 lg:min-w-0 lg:justify-center"
-                >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                    <perk.icon size={20} className="text-primary" />
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-semibold">
-                      {perk.title}
-                    </h3>
-
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {perk.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <Brands />
         <section className={`${WRAP} py-6`}>
           <SectionHeader title="Featured Products" subtitle="Handpicked gadgets worth checking out." />
           <ProductRow loading={loading} products={products.slice(0, 10)} />
@@ -867,7 +918,6 @@ const Index = () => {
           <ProductRow key={tab} loading={loading} products={products.filter((p) => p.tag === tab).slice(0, 10)} />
         </section>
         <Promos />
-        <Brands />
         <SellerBanner />
         <AppBanner />
         <Newsletter />

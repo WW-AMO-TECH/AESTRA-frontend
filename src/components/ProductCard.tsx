@@ -278,7 +278,7 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
             </span>
           </div>
         ) : (
-          <p className="mt-1 text-[8px] text-slate-400 sm:text-[10px]">
+          <p className="text-[8px] text-slate-400 sm:text-[10px]">
             No ratings
           </p>
         )}

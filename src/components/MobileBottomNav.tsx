@@ -43,7 +43,6 @@ const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
     ? "account"
     : navItems.find((item) => isActive(item.to))?.to;
 
-  // Hover takes priority; otherwise keep the current page expanded.
   const expandedItem = hoveredItem ?? activeItem;
 
   const renderNavItem = (item: (typeof navItems)[number]) => {
@@ -61,7 +60,7 @@ const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
         onFocus={() => setHoveredItem(to)}
         onBlur={() => setHoveredItem(null)}
         className={`
-          relative flex h-12 min-w-0 items-center justify-center
+          relative flex h-10 min-w-0 items-center justify-center
           rounded-full transition-all duration-300 ease-out
           ${expanded ? "flex-[2.2] px-3" : "flex-1 px-0"}
           ${
@@ -72,7 +71,7 @@ const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
         `}
       >
         <span className="relative flex shrink-0 items-center justify-center">
-          <Icon size={21} strokeWidth={active ? 2.5 : 2} />
+          <Icon size={19} strokeWidth={active ? 2.5 : 2} />
 
           {to === "/cart" && cartCount > 0 && (
             <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
@@ -104,7 +103,7 @@ const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
     <div
       className="
         pointer-events-none fixed inset-x-0 bottom-0 z-[9999]
-        px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3
+        px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-2
         min-[836px]:hidden
       "
       onMouseLeave={() => setHoveredItem(null)}
@@ -113,7 +112,7 @@ const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
         className="
           pointer-events-auto mx-auto flex w-full max-w-md
           items-center gap-1 rounded-full
-          border border-white/40 bg-white/80 p-2
+          border border-white/40 bg-white/80 p-1.5
           shadow-[0_8px_35px_rgba(0,0,0,0.16)]
           backdrop-blur-2xl backdrop-saturate-150
           dark:border-white/10 dark:bg-[#20272e]/85
@@ -130,7 +129,7 @@ const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
           onFocus={() => setHoveredItem("account")}
           onBlur={() => setHoveredItem(null)}
           className={`
-            relative flex h-12 min-w-0 items-center justify-center
+            relative flex h-10 min-w-0 items-center justify-center
             rounded-full transition-all duration-300 ease-out
             ${
               expandedItem === "account"
@@ -145,7 +144,7 @@ const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
           `}
         >
           <User
-            size={21}
+            size={19}
             strokeWidth={dashboardActive ? 2.5 : 2}
             className="shrink-0"
           />

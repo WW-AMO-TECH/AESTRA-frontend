@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Mail, Phone, MapPin, Clock, Send, Shield, Award, Headset, ChevronDown, ChevronUp, MessageCircle } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import { motion } from "framer-motion";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { toast } from "sonner";
@@ -184,6 +185,7 @@ const Contact = () => {
           </motion.div>
         )}
       </div>
+      <Footer />
     </div>
   );
 };

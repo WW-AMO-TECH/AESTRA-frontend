@@ -4,6 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/context/AuthContext";
+import Preloader from "./components/Preloader";
 import Index from "./pages/Index";
 
 import Login from "./pages/Login";
@@ -53,55 +54,58 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <AuthProvider>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/signup" element={<Signup />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/products" element={<Products />} />
-              <Route path="/products/:id" element={<ProductDetail />} />
-              <Route path="/blog" element={<Blog />} />
-              <Route path="/contact" element={<Contact />} />
-              
-              <Route path="/seller/signup" element={<SellerSignup />} />
-              <Route path="/seller/login" element={<SellerLogin />} />
-              <Route path="/superadmin/signup" element={<SuperAdminSignup />} />
-              <Route path="/superadmin/login" element={<SuperAdminLogin />} />
-              <Route path="/auth/google/success" element={<GoogleAuthSuccess />} />
+            {/* GLOBAL SITE PRELOADER */}
+            <Preloader />
 
-              {/* REGISTERED USERS ROUTES */}
-              <Route path="/cart" element={<ProtectedRoute><Cart /></ProtectedRoute>} />
-              <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
-              <Route path="/payment-success" element={<ProtectedRoute><PaymentSuccess /></ProtectedRoute>} />
-              <Route path="/payment-failed" element={<ProtectedRoute><PaymentFailed /></ProtectedRoute>} />
-              <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/signup" element={<Signup />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/products" element={<Products />} />
+                <Route path="/products/:id" element={<ProductDetail />} />
+                <Route path="/blog" element={<Blog />} />
+                <Route path="/contact" element={<Contact />} />
+                
+                <Route path="/seller/signup" element={<SellerSignup />} />
+                <Route path="/seller/login" element={<SellerLogin />} />
+                <Route path="/superadmin/signup" element={<SuperAdminSignup />} />
+                <Route path="/superadmin/login" element={<SuperAdminLogin />} />
+                <Route path="/auth/google/success" element={<GoogleAuthSuccess />} />
 
-
-              {/* SELLER ROUTES */}
-              <Route path="/seller/dashboard" element={<SellerRoute><SellerDashboard /></SellerRoute>}/>
-              <Route path="/seller/products" element={<SellerRoute><SellerProductsPage /></SellerRoute>}/>
-              <Route path="/seller/orders" element={<SellerRoute><SellerOrders /></SellerRoute>}/>
-              <Route path="/seller/reviews" element={<SellerRoute><SellerReviews /></SellerRoute>}/>
-
-              {/* SUPER-ADMIN ROUTES */}
-              {/* ADMIN ACCESS */}
-              <Route path="/superadmin/dashboard" element={<SuperAdminRoute><SuperAdminDashboard /></SuperAdminRoute>}/>
-              <Route path="/superadmin/orders" element={<SuperAdminRoute><Orders /></SuperAdminRoute>}/>
-              <Route path="/superadmin/catalog" element={<SuperAdminRoute><Catalog /></SuperAdminRoute>}/>
-              <Route path="/superadmin/products" element={<SuperAdminRoute><SuperAdminProducts /></SuperAdminRoute>}/>
-              <Route path="/superadmin/sellers" element={<SuperAdminRoute><Sellers /></SuperAdminRoute>}/>
-              <Route path="/superadmin/customers" element={<SuperAdminRoute><Customers /></SuperAdminRoute>}/>
-              <Route path="/superadmin/seller-requests" element={<SuperAdminRoute><SellerSignupRequests /></SuperAdminRoute>}/>
-              {/* PICKUP LOCATIONS */}
-              <Route path="/superadmin/pickup-locations" element={<SuperAdminRoute><PickupLocations /></SuperAdminRoute>}/>
-              <Route path="/superadmin/reviews" element={<SuperAdminRoute><Reviews /></SuperAdminRoute>}/>
-              <Route path="/superadmin/analytics" element={<SuperAdminRoute><Analytics /></SuperAdminRoute>}/>
-
-              {/* <Route path="/superadmin/admins" element={<SuperAdminRoute><Admins /></SuperAdminRoute>}/> */}
-              {/* <Route path="/superadmin/admins" element={<SuperAdminRoute><Admins /></SuperAdminRoute>}/> */}
+                {/* REGISTERED USERS ROUTES */}
+                <Route path="/cart" element={<ProtectedRoute><Cart /></ProtectedRoute>} />
+                <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+                <Route path="/payment-success" element={<ProtectedRoute><PaymentSuccess /></ProtectedRoute>} />
+                <Route path="/payment-failed" element={<ProtectedRoute><PaymentFailed /></ProtectedRoute>} />
+                <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
 
 
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+                {/* SELLER ROUTES */}
+                <Route path="/seller/dashboard" element={<SellerRoute><SellerDashboard /></SellerRoute>}/>
+                <Route path="/seller/products" element={<SellerRoute><SellerProductsPage /></SellerRoute>}/>
+                <Route path="/seller/orders" element={<SellerRoute><SellerOrders /></SellerRoute>}/>
+                <Route path="/seller/reviews" element={<SellerRoute><SellerReviews /></SellerRoute>}/>
+
+                {/* SUPER-ADMIN ROUTES */}
+                {/* ADMIN ACCESS */}
+                <Route path="/superadmin/dashboard" element={<SuperAdminRoute><SuperAdminDashboard /></SuperAdminRoute>}/>
+                <Route path="/superadmin/orders" element={<SuperAdminRoute><Orders /></SuperAdminRoute>}/>
+                <Route path="/superadmin/catalog" element={<SuperAdminRoute><Catalog /></SuperAdminRoute>}/>
+                <Route path="/superadmin/products" element={<SuperAdminRoute><SuperAdminProducts /></SuperAdminRoute>}/>
+                <Route path="/superadmin/sellers" element={<SuperAdminRoute><Sellers /></SuperAdminRoute>}/>
+                <Route path="/superadmin/customers" element={<SuperAdminRoute><Customers /></SuperAdminRoute>}/>
+                <Route path="/superadmin/seller-requests" element={<SuperAdminRoute><SellerSignupRequests /></SuperAdminRoute>}/>
+                {/* PICKUP LOCATIONS */}
+                <Route path="/superadmin/pickup-locations" element={<SuperAdminRoute><PickupLocations /></SuperAdminRoute>}/>
+                <Route path="/superadmin/reviews" element={<SuperAdminRoute><Reviews /></SuperAdminRoute>}/>
+                <Route path="/superadmin/analytics" element={<SuperAdminRoute><Analytics /></SuperAdminRoute>}/>
+
+                {/* <Route path="/superadmin/admins" element={<SuperAdminRoute><Admins /></SuperAdminRoute>}/> */}
+                {/* <Route path="/superadmin/admins" element={<SuperAdminRoute><Admins /></SuperAdminRoute>}/> */}
+
+
+                <Route path="*" element={<NotFound />} />
+              </Routes>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
