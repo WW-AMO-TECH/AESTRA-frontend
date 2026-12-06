@@ -83,7 +83,7 @@ const Cart = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-primary/10">
       <Navbar />
 
       <div className="container mx-auto px-3 py-5 pb-28 lg:px-4 lg:py-8 lg:pb-8">
@@ -224,7 +224,7 @@ const Cart = () => {
 
             {/* SUMMARY */}
             <div className="glass-card p-4 h-fit sticky top-24">
-              <h3 className="font-display font-semibold text-base mb-3">
+              <h3 className="font-semibold text-base mb-3">
                 Order Summary
               </h3>
 

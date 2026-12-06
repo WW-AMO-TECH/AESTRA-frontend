@@ -260,6 +260,30 @@
 
 
 
+.christmas-nav-light {
+  position: relative;
+  display: block;
+  width: 7px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50% 50% 45% 45%;
+  box-shadow: 0 0 5px currentColor, 0 0 10px currentColor;
+  animation: christmasNavGlow 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes christmasNavGlow {
+  from {
+    opacity: 0.5;
+    filter: brightness(0.8);
+  }
+
+  to {
+    opacity: 1;
+    filter: brightness(1.5);
+  }
+}
+
+
 /* INFINITE BRANDS CAROUSEL */
 @keyframes brands-marquee {
   from {

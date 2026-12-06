@@ -63,9 +63,9 @@ const Blog = () => {
 
   if (selectedPost) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-primary/10">
         <Navbar />
-        <div className="container mx-auto px-4 py-8 max-w-3xl animate-fade-in">
+        <div className="container mx-auto px-4 py-4 pb-20 max-w-3xl animate-fade-in">
           <button onClick={() => setSelectedPost(null)} className="text-xs text-primary font-medium hover:underline flex items-center gap-1 mb-6">
             <ChevronLeft className="w-3 h-3" /> Back to Blog
           </button>
@@ -101,9 +101,9 @@ const Blog = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-primary/10">
       <Navbar />
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6 pb-20">
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 text-primary text-sm font-semibold tracking-widest uppercase mb-3">
             <BookOpen className="w-4 h-4" /> Blog & Guides

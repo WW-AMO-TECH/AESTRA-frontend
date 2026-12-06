@@ -17,6 +17,8 @@ import {
   Info,
   Minus,
   Plus,
+  FileText,
+  ListChecks,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
@@ -98,6 +100,15 @@ type Product = {
   model?: string;
 };
 
+const INFO_TABS = [
+  { id: "description", label: "Description", icon: FileText },
+  { id: "specifications", label: "Specifications", icon: ListChecks },
+  { id: "reviews", label: "Reviews", icon: Star },
+  { id: "shipping", label: "Shipping & Returns", icon: Truck },
+] as const;
+
+type InfoTab = (typeof INFO_TABS)[number]["id"];
+
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -112,6 +123,28 @@ const ProductDetail = () => {
   const [selectedColor, setSelectedColor] = useState("");
   const [selectedStorage, setSelectedStorage] = useState("");
   const touchStartX = useRef(0);
+  const [activeTab, setActiveTab] = useState<InfoTab>("description");
+  const infoRef = useRef<HTMLElement>(null);
+
+  const openTab = (tab: InfoTab, scroll = false) => {
+    setActiveTab(tab);
+
+    if (scroll) {
+      setTimeout(
+        () => infoRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+        50
+      );
+    }
+  };
+
+  // Support links such as /products/5#reviews
+  useEffect(() => {
+    const hash = window.location.hash.replace("#", "") as InfoTab;
+
+    if (INFO_TABS.some((tab) => tab.id === hash)) {
+      openTab(hash, true);
+    }
+  }, [id, loading]);
 
   useEffect(() => {
     if (id) fetchProduct();
@@ -555,7 +588,7 @@ const ProductDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-primary/10">
         <Navbar />
         <div className="flex items-center justify-center py-40">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -566,7 +599,7 @@ const ProductDetail = () => {
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-primary/10">
         <Navbar />
         <div className="text-center py-40">
           <h2 className="text-xl font-bold">
@@ -624,11 +657,11 @@ const ProductDetail = () => {
   ].filter(([, value]) => value);
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-primary/10">
       <Navbar />
 
-      <main className="container mx-auto px-4 py-5 md:py-7">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-6 overflow-x-auto whitespace-nowrap">
+      <main className="container mx-auto px-4 pb-12 pt-4 md:pt-7 min-[836px]:pb-10">
+        <div className="mb-5 flex items-center gap-2 overflow-x-auto whitespace-nowrap text-xs text-muted-foreground scrollbar-hide sm:text-sm">
           <Link
             to="/"
             className="hover:text-primary transition"
@@ -666,12 +699,12 @@ const ProductDetail = () => {
               animate={{ opacity: 1, x: 0 }}
             >
               <div
-                className="relative rounded-2xl border bg-white overflow-hidden"
+                className="relative overflow-hidden rounded-3xl border border-primary/10 bg-white shadow-sm"
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
               >
                 {discount > 0 && (
-                  <span className="absolute top-5 left-5 z-10 bg-green-600 text-white font-semibold text-sm px-3 py-1.5 rounded-full">
+                  <span className="absolute top-5 left-5 z-10 bg-primary text-primary-foreground font-semibold text-sm px-3 py-1.5 rounded-full shadow">
                     -{discount}%
                   </span>
                 )}
@@ -689,7 +722,7 @@ const ProductDetail = () => {
                   />
                 </button>
 
-                <div className="aspect-square p-6 md:p-10 flex items-center justify-center bg-white">
+                <div className="aspect-square p-6 md:p-10 flex items-center justify-center bg-gradient-to-b from-white to-primary/5">
                   <img
                     src={
                       displayImages[imageIndex] ||
@@ -729,10 +762,10 @@ const ProductDetail = () => {
                             onClick={() =>
                               setImageIndex(index)
                             }
-                            className={`w-[78px] h-[78px] rounded-xl shrink-0 overflow-hidden border-2 bg-white p-1 transition ${
+                            className={`h-[68px] w-[68px] shrink-0 overflow-hidden rounded-2xl border-2 bg-white p-1 transition sm:h-[78px] sm:w-[78px] ${
                               imageIndex === index
                                 ? "border-primary"
-                                : "border-gray-200"
+                                : "border-transparent bg-primary/5"
                             }`}
                           >
                             <img
@@ -783,20 +816,20 @@ const ProductDetail = () => {
 
                 <div className="flex flex-wrap gap-2">
                   {currentStock > 0 && (
-                    <span className="bg-green-50 text-green-700 border border-green-100 text-xs font-semibold px-3 py-1.5 rounded-md">
+                    <span className="bg-green-50 text-green-700 text-xs font-semibold px-3 py-1.5 rounded-full">
                       In Stock
                     </span>
                   )}
 
                   {product.tag && (
-                    <span className="bg-green-50 text-green-700 border border-green-100 text-xs font-semibold px-3 py-1.5 rounded-md">
+                    <span className="bg-primary/10 text-primary text-xs font-semibold px-3 py-1.5 rounded-full">
                       {product.tag}
                     </span>
                   )}
                 </div>
               </div>
 
-              <h1 className="text-2xl md:text-3xl xl:text-[32px] font-bold text-gray-900 leading-tight">
+              <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-gray-900 md:text-3xl xl:text-[32px]">
                 {product.name}
               </h1>
 
@@ -833,6 +866,10 @@ const ProductDetail = () => {
 
                 <a
                   href="#reviews"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    openTab("reviews", true);
+                  }}
                   className="text-primary text-sm font-medium hover:underline"
                 >
                   Add a review
@@ -868,7 +905,7 @@ const ProductDetail = () => {
                 )}
               </div>
 
-              <div className="border-t my-5" />
+              <div className="border-t border-primary/15 my-5" />
 
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-3xl md:text-4xl font-bold text-primary">
@@ -882,7 +919,7 @@ const ProductDetail = () => {
                 )}
 
                 {discount > 0 && (
-                  <span className="bg-green-50 text-green-700 px-2 py-1 rounded-md text-sm font-semibold">
+                  <span className="bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm font-semibold">
                     -{discount}%
                   </span>
                 )}
@@ -926,8 +963,8 @@ const ProductDetail = () => {
                           }
                           className={`px-4 py-2.5 rounded-xl border text-sm font-medium transition ${
                             selectedColor === color
-                              ? "border-primary bg-primary/5 text-primary ring-2 ring-primary/20"
-                              : "border-gray-200 bg-white text-gray-700 hover:border-primary/50"
+                              ? "border-primary bg-white text-primary ring-2 ring-primary/30"
+                              : "border-transparent bg-white text-gray-700 shadow-sm hover:border-primary/50"
                           } ${
                             !hasStock
                               ? "opacity-50"
@@ -989,8 +1026,8 @@ const ProductDetail = () => {
                           }
                           className={`px-4 py-2.5 rounded-xl border text-sm font-semibold transition ${
                             selectedStorage === storage
-                              ? "border-primary bg-primary/5 text-primary ring-2 ring-primary/20"
-                              : "border-gray-200 bg-white text-gray-700 hover:border-primary/50"
+                              ? "border-primary bg-white text-primary ring-2 ring-primary/30"
+                              : "border-transparent bg-white text-gray-700 shadow-sm hover:border-primary/50"
                           } ${
                             !hasStock
                               ? "opacity-50"
@@ -1008,19 +1045,19 @@ const ProductDetail = () => {
               {selectedVariant && (
                 <div className="mt-4 flex flex-wrap gap-2">
                   {selectedVariant.ram && (
-                    <span className="px-3 py-1.5 rounded-lg bg-gray-50 border text-xs text-gray-600">
+                    <span className="rounded-full bg-white px-3 py-1.5 text-xs text-gray-600 shadow-sm">
                       {selectedVariant.ram} RAM
                     </span>
                   )}
 
                   {selectedVariant.color && (
-                    <span className="px-3 py-1.5 rounded-lg bg-gray-50 border text-xs text-gray-600">
+                    <span className="rounded-full bg-white px-3 py-1.5 text-xs text-gray-600 shadow-sm">
                       {selectedVariant.color}
                     </span>
                   )}
 
                   {selectedVariant.storage && (
-                    <span className="px-3 py-1.5 rounded-lg bg-gray-50 border text-xs text-gray-600">
+                    <span className="rounded-full bg-white px-3 py-1.5 text-xs text-gray-600 shadow-sm">
                       {selectedVariant.storage}
                     </span>
                   )}
@@ -1028,7 +1065,7 @@ const ProductDetail = () => {
               )}
 
               {features.length > 0 && (
-                <div className="mt-7">
+                <div className="mt-7 rounded-2xl bg-white p-4 shadow-sm">
                   <h3 className="font-semibold text-gray-900 mb-3">
                     Key Features
                   </h3>
@@ -1041,7 +1078,7 @@ const ProductDetail = () => {
                           key={index}
                           className="flex items-start gap-2 text-sm text-gray-600"
                         >
-                          <Check className="w-4 h-4 mt-0.5 shrink-0 text-green-600" />
+                          <Check className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
                           <span>{feature}</span>
                         </div>
                       ))}
@@ -1051,8 +1088,8 @@ const ProductDetail = () => {
 
               <div className="flex flex-wrap gap-3 mt-6">
                 {product.condition && (
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-green-50 border border-green-100">
-                    <Zap className="w-4 h-4 text-green-600" />
+                  <div className="flex items-center gap-2 rounded-full bg-white px-4 py-2 shadow-sm">
+                    <Zap className="w-4 h-4 text-primary" />
                     <span className="text-sm">
                       <strong>
                         {product.condition}
@@ -1062,8 +1099,8 @@ const ProductDetail = () => {
                 )}
 
                 {product.warranty && (
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-green-50 border border-green-100">
-                    <ShieldCheck className="w-4 h-4 text-green-600" />
+                  <div className="flex items-center gap-2 rounded-full bg-white px-4 py-2 shadow-sm">
+                    <ShieldCheck className="w-4 h-4 text-primary" />
                     <span className="text-sm">
                       <strong>
                         {product.warranty}
@@ -1079,7 +1116,7 @@ const ProductDetail = () => {
           <motion.aside
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-2xl border bg-white overflow-hidden h-fit xl:sticky xl:top-5"
+            className="h-fit overflow-hidden rounded-3xl border border-primary/10 bg-white shadow-lg shadow-primary/5 xl:sticky xl:top-24"
           >
             <div className="p-5">
               {product.grade && (
@@ -1091,7 +1128,7 @@ const ProductDetail = () => {
                     <Info className="w-4 h-4 text-gray-400" />
                   </div>
 
-                  <span className="px-3 py-1.5 rounded-lg bg-green-50 text-green-700 text-sm font-semibold">
+                  <span className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary">
                     {product.grade}
                   </span>
                 </div>
@@ -1103,7 +1140,7 @@ const ProductDetail = () => {
                     Condition
                   </span>
 
-                  <span className="px-3 py-1.5 rounded-lg bg-green-50 text-green-700 text-sm font-semibold">
+                  <span className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary">
                     {product.condition}
                   </span>
                 </div>
@@ -1115,7 +1152,7 @@ const ProductDetail = () => {
                     Color
                   </span>
 
-                  <span className="px-3 py-1.5 rounded-lg bg-gray-50 border text-sm font-medium">
+                  <span className="rounded-full bg-primary/5 px-3 py-1.5 text-sm font-medium">
                     {selectedVariant.color}
                   </span>
                 </div>
@@ -1127,7 +1164,7 @@ const ProductDetail = () => {
                     Storage
                   </span>
 
-                  <span className="px-3 py-1.5 rounded-lg bg-gray-50 border text-sm font-medium">
+                  <span className="rounded-full bg-primary/5 px-3 py-1.5 text-sm font-medium">
                     {selectedVariant.storage}
                   </span>
                 </div>
@@ -1139,7 +1176,7 @@ const ProductDetail = () => {
                 </span>
 
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center border rounded-xl overflow-hidden">
+                  <div className="flex items-center overflow-hidden rounded-2xl border border-primary/20">
                     <button
                       onClick={() =>
                         setQuantity(
@@ -1197,7 +1234,7 @@ const ProductDetail = () => {
               <button
                 onClick={handleAddToCart}
                 disabled={currentStock <= 0}
-                className="w-full h-12 rounded-xl bg-primary text-white font-semibold flex items-center justify-center gap-2 hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 shadow-lg shadow-primary/25 hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ShoppingCart className="w-5 h-5" />
                 {currentStock > 0
@@ -1208,15 +1245,15 @@ const ProductDetail = () => {
               <button
                 onClick={handleBuyNow}
                 disabled={currentStock <= 0}
-                className="w-full h-12 mt-3 rounded-xl border border-green-200 bg-green-50 text-green-700 font-semibold flex items-center justify-center gap-2 hover:bg-green-100 transition disabled:opacity-50"
+                className="w-full h-12 mt-3 rounded-2xl border border-primary/30 bg-primary/10 text-primary font-semibold flex items-center justify-center gap-2 hover:bg-primary/20 transition disabled:opacity-50"
               >
                 <Zap className="w-5 h-5" />
                 Buy Now
               </button>
 
-              <div className="mt-4 rounded-xl border p-4">
+              <div className="mt-4 rounded-2xl bg-primary/5 p-4">
                 <div className="flex items-start gap-3">
-                  <LockKeyhole className="w-5 h-5 text-green-600 shrink-0" />
+                  <LockKeyhole className="w-5 h-5 text-primary shrink-0" />
 
                   <div>
                     <p className="font-semibold text-sm">
@@ -1232,7 +1269,7 @@ const ProductDetail = () => {
               </div>
             </div>
 
-            <div className="border-t grid grid-cols-3 divide-x">
+            <div className="border-t border-primary/10 grid grid-cols-3 divide-x divide-primary/10">
               <div className="p-4 text-center">
                 <RotateCcw className="w-5 h-5 mx-auto mb-2 text-gray-700" />
                 <p className="text-xs font-semibold">
@@ -1268,138 +1305,134 @@ const ProductDetail = () => {
           </motion.aside>
         </div>
 
-        <section className="mt-8 rounded-2xl border bg-white overflow-hidden">
-          <div className="border-b flex overflow-x-auto">
-            <a
-              href="#description"
-              className="px-5 md:px-7 py-4 text-sm font-semibold text-primary border-b-2 border-primary whitespace-nowrap"
-            >
-              Description
-            </a>
-
-            <a
-              href="#specifications"
-              className="px-5 md:px-7 py-4 text-sm text-gray-600 hover:text-primary whitespace-nowrap"
-            >
-              Specifications
-            </a>
-
-            <a
-              href="#reviews"
-              className="px-5 md:px-7 py-4 text-sm text-gray-600 hover:text-primary whitespace-nowrap"
-            >
-              Reviews
-              {reviewsCount > 0 &&
-                ` (${reviewsCount})`}
-            </a>
-
-            <a
-              href="#shipping"
-              className="px-5 md:px-7 py-4 text-sm text-gray-600 hover:text-primary whitespace-nowrap"
-            >
-              Shipping & Returns
-            </a>
+        {/* PRODUCT INFORMATION TABS */}
+        <section
+          ref={infoRef}
+          className="mt-8 scroll-mt-24 overflow-hidden rounded-3xl border border-primary/10 bg-white shadow-sm"
+        >
+          <div
+            role="tablist"
+            aria-label="Product information"
+            className="flex gap-2 overflow-x-auto border-b border-border p-3 scrollbar-hide md:p-4"
+          >
+            {INFO_TABS.map(({ id: tabId, label, icon: Icon }) => (
+              <button
+                key={tabId}
+                id={`tab-${tabId}`}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tabId}
+                aria-controls={`panel-${tabId}`}
+                onClick={() => openTab(tabId)}
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-medium transition-colors sm:text-sm ${
+                  activeTab === tabId
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-secondary"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {label}
+                {tabId === "reviews" && reviewsCount > 0 && ` (${reviewsCount})`}
+              </button>
+            ))}
           </div>
 
-          <div className="p-5 md:p-7">
-            <div
-              id="description"
-              className="scroll-mt-24"
-            >
-              <h2 className="text-xl font-bold mb-3">
-                Description
-              </h2>
+          <motion.div
+            key={activeTab}
+            id={`panel-${activeTab}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${activeTab}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="p-5 md:p-7"
+          >
+            {/* Description */}
+            {activeTab === "description" && (
+              <div>
 
-              <p className="text-sm md:text-base text-gray-600 leading-7 max-w-4xl">
-                {product.description}
-              </p>
-            </div>
-
-            <div
-              id="specifications"
-              className="mt-8 scroll-mt-24"
-            >
-              <h2 className="text-xl font-bold mb-5">
-                Specifications
-              </h2>
-
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 border rounded-xl overflow-hidden">
-                {specifications.map(
-                  ([label, value], index) => (
-                    <div
-                      key={String(label)}
-                      className={`p-4 border-b border-r ${
-                        index % 2 === 0
-                          ? "bg-gray-50"
-                          : "bg-white"
-                      }`}
-                    >
-                      <p className="text-xs text-gray-500 mb-1">
-                        {label}
-                      </p>
-
-                      <p className="text-sm font-semibold text-gray-800">
-                        {value}
-                      </p>
-                    </div>
-                  )
+                {product.description ? (
+                  <p className="max-w-4xl whitespace-pre-line text-sm leading-7 text-gray-600 md:text-base">
+                    {product.description}
+                  </p>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    No description available for this product.
+                  </p>
                 )}
               </div>
-            </div>
+            )}
 
-            <div
-              id="shipping"
-              className="mt-8 scroll-mt-24"
-            >
-              <h2 className="text-xl font-bold mb-4">
-                Shipping & Returns
-              </h2>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="border rounded-xl p-4">
-                  <Truck className="w-5 h-5 text-primary mb-2" />
-                  <h3 className="font-semibold">
-                    Fast Delivery
-                  </h3>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Delivery available nationwide.
+            {/* Specifications */}
+            {activeTab === "specifications" && (
+              <div>
+                {specifications.length > 0 ? (
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
+                    {specifications.map(([label, value]) => (
+                      <div
+                        key={String(label)}
+                        className="min-w-0 rounded-2xl bg-primary/5 p-3 sm:p-4"
+                      >
+                        <p className="mb-1 text-xs text-gray-500">{label}</p>
+                        <p className="break-words text-sm font-semibold text-gray-800">
+                          {value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    No specifications available for this product.
                   </p>
-                </div>
+                )}
+              </div>
+            )}
 
-                <div className="border rounded-xl p-4">
-                  <RotateCcw className="w-5 h-5 text-primary mb-2" />
-                  <h3 className="font-semibold">
-                    Easy Returns
-                  </h3>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Eligible products can be returned
-                    within the return period.
-                  </p>
-                </div>
+            {/* Reviews */}
+            {activeTab === "reviews" && (
+              <div id="reviews">
+                <ProductReviews productId={product.id} />
+              </div>
+            )}
 
-                <div className="border rounded-xl p-4">
-                  <ShieldCheck className="w-5 h-5 text-primary mb-2" />
-                  <h3 className="font-semibold">
-                    Warranty
-                  </h3>
-                  <p className="text-sm text-gray-500 mt-1">
-                    {product.warranty
-                      ? `${product.warranty} warranty included.`
-                      : "Warranty information available on request."}
-                  </p>
+            {/* Shipping & Returns */}
+            {activeTab === "shipping" && (
+              <div>
+                <h2 className="mb-4 text-lg font-bold">Shipping & Returns</h2>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {[
+                    {
+                      icon: Truck,
+                      title: "Fast Delivery",
+                      text: "Delivery available nationwide.",
+                    },
+                    {
+                      icon: RotateCcw,
+                      title: "Easy Returns",
+                      text: "Eligible products can be returned within the return period.",
+                    },
+                    {
+                      icon: ShieldCheck,
+                      title: "Warranty",
+                      text: product.warranty
+                        ? `${product.warranty} warranty included.`
+                        : "Warranty information available on request.",
+                    },
+                  ].map(({ icon: Icon, title, text }) => (
+                    <div key={title} className="rounded-2xl bg-primary/5 p-4">
+                      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm">
+                        <Icon className="h-5 w-5 text-primary" />
+                      </div>
+                      <h3 className="font-semibold">{title}</h3>
+                      <p className="mt-1 text-sm text-gray-500">{text}</p>
+                    </div>
+                  ))}
                 </div>
               </div>
-            </div>
-          </div>
+            )}
+          </motion.div>
         </section>
       </main>
-
-      <div
-        id="reviews"
-        className="scroll-mt-24"
-      >
-        <ProductReviews productId={product.id} />
-      </div>
     </div>
   );
 };

@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/context/AuthContext";
 import Preloader from "./components/Preloader";
 import Index from "./pages/Index";
+import ScrollToTop from "./components/ScrollToTop";
 
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -53,6 +54,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <ScrollToTop />
           <AuthProvider>
             {/* GLOBAL SITE PRELOADER */}
             <Preloader />

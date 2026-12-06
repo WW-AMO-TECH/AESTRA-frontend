@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, Fragment } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import axios from "@/api/axios";
 import {
@@ -120,7 +120,7 @@ const FlashDeals = ({ products }: { products: Product[] }) => {
   if (!products.length) return null;
 
   return (
-    <section className="relative mb-7 overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-r from-primary/10 via-white to-primary/10 p-4 sm:p-5">
+    <section className="relative mb-7 overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-r from-primary/30 via-primary/10 to-primary/25 p-4 sm:p-5">
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
@@ -526,7 +526,7 @@ const Products = () => {
 
   const [page, setPage] = useState(1);
 
-  const perPage = 10;
+  const perPage = 20;
 
   /* =========================================================
      SYNC URL SEARCH WITH PAGE
@@ -725,13 +725,20 @@ const Products = () => {
      PAGINATION
   ========================================================= */
 
-  const totalPages = Math.ceil(
-    filtered.length / perPage
-  );
+  const totalPages = Math.ceil(filtered.length / perPage);
 
   const visibleProducts = filtered.slice(
     (page - 1) * perPage,
     page * perPage
+  );
+
+  const startProduct = filtered.length
+    ? (page - 1) * perPage + 1
+    : 0;
+
+  const endProduct = Math.min(
+    page * perPage,
+    filtered.length
   );
 
   /* =========================================================
@@ -767,14 +774,14 @@ const Products = () => {
   ]);
 
   return (
-    <div className="min-h-screen bg-[#f8fafb]">
+    <div className="min-h-screen bg-primary/10">
       <Navbar />
 
-      <main className="mx-auto max-w-[1500px] p-2 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-[1500px] lg:py-3 p-2 sm:px-6 lg:px-2">
 
         {/* HERO */}
 
-        <section className="relative min-h-[190px] overflow-hidden rounded-2xl bg-gradient-to-r from-primary/15 via-primary/5 to-primary/15 px-5 py-6 sm:px-8 sm:py-8">
+        <section className="relative min-h-[190px] overflow-hidden rounded-2xl bg-gradient-to-r from-primary/30 via-primary/10 to-primary/25 px-5 py-6 sm:px-8 sm:py-8">
 
           <div className="relative z-10 max-w-[390px]">
             <span className="text-[9px] font-bold uppercase tracking-[0.15em] text-primary">
@@ -887,7 +894,7 @@ const Products = () => {
 
           {/* PRODUCTS */}
 
-          <section className="min-w-0">
+          <section className="min-w-0 mb-24">
 
             {/* PRODUCT HEADER */}
 
@@ -1007,7 +1014,7 @@ const Products = () => {
               <div
                 className={
                   viewMode === "grid"
-                    ? "grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+                    ? "grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
                     : "grid grid-cols-1 gap-4"
                 }
               >
@@ -1063,58 +1070,74 @@ const Products = () => {
               </div>
             )}
 
-            {/* PAGINATION */}
+          {/* PAGINATION */}
+          {totalPages > 1 && (
+            <div className="mt-8 flex flex-col items-center gap-4">
 
-            {totalPages > 1 && (
-              <div className="mt-7 flex items-center justify-center gap-1.5">
+              <div className="text-[11px] text-slate-500">
+                Showing{" "}
+                <span className="font-semibold text-slate-800">
+                  {startProduct}-{endProduct}
+                </span>{" "}
+                of{" "}
+                <span className="font-semibold text-slate-800">
+                  {filtered.length}
+                </span>{" "}
+                products
+              </div>
 
+              <div className="flex items-center justify-center gap-1.5">
+
+                {/* PREVIOUS */}
                 <button
                   type="button"
                   disabled={page === 1}
-                  onClick={() =>
-                    setPage((p) => p - 1)
-                  }
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                  onClick={() => setPage(p => Math.max(1, p - 1))}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <ChevronLeft className="h-3.5 w-3.5" />
+                  <ChevronLeft className="h-4 w-4" />
                 </button>
 
-                {Array.from(
-                  { length: totalPages },
-                  (_, i) => i + 1
-                )
-                  .slice(0, 7)
-                  .map((number) => (
-                    <button
-                      key={number}
-                      type="button"
-                      onClick={() =>
-                        setPage(number)
-                      }
-                      className={`h-8 min-w-8 rounded-lg px-2 text-[10px] font-semibold transition ${
-                        page === number
-                          ? "bg-primary text-white shadow-sm"
-                          : "border border-slate-200 bg-white text-slate-500 hover:border-primary hover:text-primary"
-                      }`}
-                    >
-                      {number}
-                    </button>
+                {/* PAGE NUMBERS */}
+                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                  .filter(number =>
+                    number === 1 ||
+                    number === totalPages ||
+                    Math.abs(number - page) <= 1
+                  )
+                  .map((number, index, pages) => (
+                    <Fragment key={number}>
+                      {index > 0 && number - pages[index - 1] > 1 && (
+                        <span className="px-1 text-slate-400">...</span>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => setPage(number)}
+                        className={`h-9 min-w-9 rounded-lg px-2.5 text-xs font-semibold transition ${
+                          page === number
+                            ? "bg-primary text-white shadow-sm"
+                            : "border border-slate-200 bg-white text-slate-600 hover:border-primary hover:text-primary"
+                        }`}
+                      >
+                        {number}
+                      </button>
+                    </Fragment>
                   ))}
 
+                {/* NEXT */}
                 <button
                   type="button"
-                  disabled={
-                    page === totalPages
-                  }
-                  onClick={() =>
-                    setPage((p) => p + 1)
-                  }
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                  disabled={page === totalPages}
+                  onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <ChevronRight className="h-3.5 w-3.5" />
+                  <ChevronRight className="h-4 w-4" />
                 </button>
+
               </div>
-            )}
+            </div>
+          )}
           </section>
         </div>
       </main>

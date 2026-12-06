@@ -1,4 +1,3 @@
-
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -16,6 +15,44 @@ import {
 
 import { useAuth } from "@/context/AuthContext";
 import MobileBottomNav from "@/components/MobileBottomNav";
+
+const BULB_COLORS = ["#E5383B", "#C77D39", "#2FA84F", "#F4C430", "#2E86DE"];
+
+// Decorative strand. Bulbs have a fixed spacing, so it fills any screen width.
+const ChristmasLights = () => (
+  <div aria-hidden="true" className="pointer-events-none relative h-6 overflow-hidden sm:h-7">
+    <style>{`
+      @keyframes bulb-twinkle { 0%, 100% { opacity: 1; filter: brightness(1.2); } 50% { opacity: .35; filter: brightness(.7); } }
+      .bulb { animation: bulb-twinkle 2.4s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) { .bulb { animation: none; } }
+    `}</style>
+
+    <div className="absolute inset-x-0 top-1 h-px bg-foreground/25" />
+
+    <div className="absolute left-1/2 top-0 flex -translate-x-1/2 gap-5 sm:gap-7">
+      {Array.from({ length: 80 }, (_, i) => {
+        const color = BULB_COLORS[i % BULB_COLORS.length];
+
+        return (
+          <span
+            key={i}
+            className={`flex flex-col items-center ${i % 2 ? "mt-0.5" : "mt-1"}`}
+          >
+            <span className="h-1 w-0.5 bg-foreground/40" />
+            <span
+              className="bulb block h-2.5 w-2 rounded-b-full rounded-t-[40%] sm:h-3 sm:w-2.5"
+              style={{
+                backgroundColor: color,
+                boxShadow: `0 0 8px 2px ${color}99`,
+                animationDelay: `${(i % 5) * 0.45}s`,
+              }}
+            />
+          </span>
+        );
+      })}
+    </div>
+  </div>
+);
 
 const Navbar = () => {
   const { user, logout, cart } = useAuth();
@@ -87,9 +124,11 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className="sticky left-0 right-0 top-0 z-50 border-b border-border/60 bg-background/90 backdrop-blur-xl">
+      <nav className="sticky left-0 right-0 top-0 z-50 border-b border-border/60 bg-primary/10 backdrop-blur-xl">
 
-        <div className="mx-auto flex min-w-0 max-w-[1480px] items-center gap-3 px-3 py-2.5 sm:gap-5 sm:px-6 lg:px-8">
+        <ChristmasLights />
+
+        <div className="mx-auto flex min-w-0 max-w-[1480px] items-center gap-3 px-3 py-1 sm:gap-5 sm:px-6 lg:px-8">
 
           {/* SITE LOGO - ALL SCREEN SIZES */}
           <Link to="/" className="shrink-0">
@@ -132,7 +171,7 @@ const Navbar = () => {
             onSubmit={handleSearch}
             className="ml-2 mr-auto flex min-w-0 flex-1 items-center min-[970px]:hidden sm:ml-6"
           >
-            <div className="flex h-9 w-full items-center rounded-full border border-border bg-muted/30 transition-all focus-within:border-primary focus-within:bg-background focus-within:ring-2 focus-within:ring-primary/10">
+            <div className="flex h-9 w-full items-center rounded-full border border-primary/50 bg-muted/30 transition-all focus-within:border-primary focus-within:bg-background focus-within:ring-2 focus-within:ring-primary/10">
 
               <Search className="ml-3 h-4 w-4 shrink-0 text-muted-foreground" />
 

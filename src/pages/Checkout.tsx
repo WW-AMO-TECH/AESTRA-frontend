@@ -939,8 +939,8 @@ const Checkout = () => {
                 )}
               </div>
 
-              <div className="glass-card animate-fade-in space-y-4 p-5">
-                <h3 className="font-display text-base font-semibold">
+              <div className="glass-card animate-fade-in space-y-3 p-3">
+                <h3 className="text-base font-semibold">
                   {fulfillment === "delivery"
                     ? "Shipping Information"
                     : "Pickup Information"}
@@ -2074,7 +2074,7 @@ const Checkout = () => {
           )}
         </div>
 
-        <div className="glass-card h-fit p-5">
+        <div className="glass-card h-fit p-5 pb-20">
           <h3 className="mb-3 font-bold">
             Order Summary
           </h3>

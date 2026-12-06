@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
@@ -6,6 +5,7 @@ import { createPortal } from "react-dom";
 import {
   Home,
   Package,
+  Snowflake,
   Newspaper,
   ShoppingCart,
   User,
@@ -15,6 +15,52 @@ interface MobileBottomNavProps {
   cartCount: number;
 }
 
+// A few decorative lights and snowflakes (ignored by taps and screen readers)
+const LIGHTS = [
+  ["14%", "#F4C430"],
+  ["38%", "#E5383B"],
+  ["62%", "#F4C430"],
+  ["86%", "#E5383B"],
+];
+const FLAKES = [
+  ["9%", 10, "#2E86DE"],
+  ["34%", 9, "#E5383B"],
+  ["58%", 11, "#F4A300"],
+  ["81%", 9, "#2FA84F"],
+];
+
+const Decorations = () => (
+  <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+    <style>{`
+      @keyframes mbn-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+      .mbn-twinkle { animation: mbn-twinkle 2.4s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) { .mbn-twinkle { animation: none; } }
+    `}</style>
+
+    {FLAKES.map(([left, size, color], i) => (
+      <Snowflake
+        key={left}
+        size={size as number}
+        className="mbn-twinkle absolute top-0.5"
+        style={{ left: left as string, color: color as string, animationDelay: `${i * 0.5}s` }}
+      />
+    ))}
+
+    {LIGHTS.map(([left, color], i) => (
+      <span
+        key={left}
+        className="mbn-twinkle absolute -bottom-1 block h-2 w-1.5 rounded-b-full rounded-t-[40%]"
+        style={{
+          left,
+          backgroundColor: color,
+          boxShadow: `0 0 7px 2px ${color}aa`,
+          animationDelay: `${i * 0.6}s`,
+        }}
+      />
+    ))}
+  </div>
+);
+
 const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
   const location = useLocation();
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
@@ -22,8 +68,8 @@ const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
   const navItems = [
     { to: "/", label: "Home", icon: Home },
     { to: "/products", label: "Products", icon: Package },
-    { to: "/blog", label: "Blog", icon: Newspaper },
     { to: "/cart", label: "Cart", icon: ShoppingCart },
+    { to: "/blog", label: "Blog", icon: Newspaper },
   ];
 
   const isActive = (path: string) => {
@@ -104,7 +150,7 @@ const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
       className="
         pointer-events-none fixed inset-x-0 bottom-0 z-[9999]
         px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-2
-        min-[836px]:hidden
+        min-[970px]:hidden
       "
       onMouseLeave={() => setHoveredItem(null)}
     >
@@ -112,12 +158,13 @@ const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
         className="
           pointer-events-auto mx-auto flex w-full max-w-md
           items-center gap-1 rounded-full
-          border border-white/40 bg-white/80 p-1.5
+          relative border border-primary bg-background/90 p-1.5
           shadow-[0_8px_35px_rgba(0,0,0,0.16)]
           backdrop-blur-2xl backdrop-saturate-150
-          dark:border-white/10 dark:bg-[#20272e]/85
         "
       >
+        <Decorations />
+
         {navItems.map(renderNavItem)}
 
         {/* ACCOUNT → DASHBOARD */}

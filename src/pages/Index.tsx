@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
@@ -12,7 +12,7 @@ import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
 import axios from "@/api/axios";
 
-const API_URL = "https://aestra.onrender.com"; // change this for production
+const API_URL = "https://aestra.onrender.com";
 const assetUrl = (path: string) => (path.startsWith("http") ? path : `${API_URL}${path}`);
 
 const WRAP = "mx-auto w-full max-w-[1500px] px-3";
@@ -150,16 +150,69 @@ const ProductRow = ({ products, loading }: { products: Product[]; loading: boole
   );
 };
 
-/* ---------- CAROUSELS ---------- */
+/* ---------- OPTIMIZED CAROUSELS ---------- */
 const useCarousel = (delay: number) => {
-  const [ref, api] = useEmblaCarousel({ loop: true }, [Autoplay({ delay, stopOnInteraction: false, stopOnMouseEnter: true })]);
+  const [ref, api] = useEmblaCarousel(
+    { loop: true },
+    [
+      Autoplay({
+        delay,
+        stopOnInteraction: false,
+        stopOnMouseEnter: true,
+      }),
+    ]
+  );
+
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
     if (!api) return;
-    const onSelect = () => setIndex(api.selectedScrollSnap());
+
+    const onSelect = () => {
+      setIndex(api.selectedScrollSnap());
+    };
+
     api.on("select", onSelect);
-    return () => void api.off("select", onSelect);
+    onSelect();
+
+    return () => {
+      api.off("select", onSelect);
+    };
+  }, [api]);
+
+  // Safely control autoplay through Embla
+  useEffect(() => {
+    if (!api) return;
+
+    const updateAutoplay = () => {
+      const autoplay = api.plugins().autoplay;
+
+      if (!autoplay) return;
+
+      if (
+        document.hidden ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        autoplay.stop();
+      } else {
+        autoplay.play();
+      }
+    };
+
+    updateAutoplay();
+
+    document.addEventListener("visibilitychange", updateAutoplay);
+
+    const motionQuery = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
+
+    motionQuery.addEventListener("change", updateAutoplay);
+
+    return () => {
+      document.removeEventListener("visibilitychange", updateAutoplay);
+      motionQuery.removeEventListener("change", updateAutoplay);
+    };
   }, [api]);
 
   return { ref, api, index };
@@ -171,35 +224,79 @@ const Hero = () => {
   return (
     <section>
       <div className="relative overflow-hidden bg-gradient-to-br from-[#f5f8f6] to-[#e3f3e9] dark:from-[#171c1b] dark:to-[#1d2a24]">
+
         <div ref={ref} className="overflow-hidden">
           <div className="flex">
-            {heroSlides.map(([badge, title, text, image, cta, slug], i) => (
-              <div key={slug} className="grid min-w-0 flex-[0_0_100%] items-center gap-2 px-5 pb-14 pt-6 text-center md:min-h-[420px] md:grid-cols-2 md:gap-6 md:px-10 md:text-left lg:min-h-[500px] lg:px-16">
-                <img
-                  src={image}
-                  alt=""
-                  loading={i ? "lazy" : "eager"}
-                  className="h-48 w-full object-contain drop-shadow-2xl sm:h-64 md:order-2 md:h-80 lg:h-[400px]"
-                />
-                <div className={`transition duration-500 ${index === i ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}>
-                  <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-primary">{badge}</span>
-                  <h1 className="mx-auto mt-3 max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:mx-0 lg:text-6xl">{title}</h1>
-                  <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground md:mx-0 lg:text-base">{text}</p>
-                  <Link to={`/products?category=${slug}`} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition hover:-translate-y-0.5">
-                    {cta} <ArrowRight size={16} />
-                  </Link>
+
+            {heroSlides.map(
+              ([badge, title, text, image, cta, slug], i) => (
+                <div
+                  key={slug}
+                  className="grid min-w-0 flex-[0_0_100%] items-center gap-2 px-5 pb-14 pt-6 text-center md:min-h-[420px] md:grid-cols-2 md:gap-6 md:px-10 md:text-left lg:min-h-[500px] lg:px-16"
+                >
+                  <img
+                    src={image}
+                    alt=""
+                    loading={i === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                    className="h-48 w-full object-contain drop-shadow-lg sm:h-64 md:order-2 md:h-80 lg:h-[400px]"
+                  />
+
+                  <div
+                    className={`transition-[opacity,transform] duration-300 motion-reduce:transition-none ${
+                      index === i
+                        ? "translate-y-0 opacity-100"
+                        : "translate-y-2 opacity-0"
+                    }`}
+                  >
+                    <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-primary">
+                      {badge}
+                    </span>
+
+                    <h1 className="mx-auto mt-3 max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:mx-0 lg:text-6xl">
+                      {title}
+                    </h1>
+
+                    <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground md:mx-0 lg:text-base">
+                      {text}
+                    </p>
+
+                    <Link
+                      to={`/products?category=${slug}`}
+                      className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition hover:-translate-y-0.5"
+                    >
+                      {cta}
+                      <ArrowRight size={16} />
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            )}
+
           </div>
         </div>
+
         <div className="absolute inset-x-0 bottom-3 flex justify-center">
           {heroSlides.map((slide, i) => (
-            <button key={slide[5]} type="button" aria-label={`Go to slide ${i + 1}`} onClick={() => api?.scrollTo(i)} className="p-1.5">
-              <span className={`block h-1.5 rounded-full transition-all ${index === i ? "w-8 bg-primary" : "w-1.5 bg-muted-foreground/30"}`} />
+            <button
+              key={slide[5]}
+              type="button"
+              aria-label={`Go to slide ${i + 1}`}
+              aria-current={index === i ? "true" : undefined}
+              onClick={() => api?.scrollTo(i)}
+              className="p-1.5"
+            >
+              <span
+                className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${
+                  index === i
+                    ? "w-8 bg-primary"
+                    : "w-1.5 bg-muted-foreground/30"
+                }`}
+              />
             </button>
           ))}
         </div>
+
       </div>
     </section>
   );

@@ -444,7 +444,7 @@ const ProductReviews = ({
   return (
     <section
       id="reviews"
-      className="mt-8 border-t bg-white px-5 py-2 md:px-8"
+      className="border-t bg-white md:px-8"
     >
       {/* HEADER */}
 
@@ -480,7 +480,7 @@ const ProductReviews = ({
       {/* MESSAGE */}
 
       {message && (
-        <div className="mt-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
+        <div className="mt-4 rounded-lg bg-green-50 px-4 text-sm text-green-700">
           {message}
         </div>
       )}
@@ -597,13 +597,6 @@ const ProductReviews = ({
               const isOwner =
                 user?.id === review.user_id;
 
-              /*
-               * IMPORTANT:
-               * Convert the name to a string before
-               * displaying it. This prevents numeric
-               * values such as 0 from appearing.
-               */
-
               const userName =
                 typeof review.user?.name ===
                 "string" &&
@@ -617,7 +610,7 @@ const ProductReviews = ({
               return (
                 <div
                   key={review.id}
-                  className="py-6 first:pt-0"
+                  className="py-2 first:pt-0"
                 >
                   <div className="flex items-start justify-between gap-4">
                     {/* USER */}

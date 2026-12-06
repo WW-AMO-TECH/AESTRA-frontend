@@ -56,7 +56,7 @@ const Contact = () => {
 
       {/* Section Tabs */}
       <div className="container mx-auto px-4 pt-6">
-        <div className="flex gap-2 border-b border-border pb-3 overflow-x-auto">
+        <div className="flex justify-center gap-2 border-b border-border pb-3 overflow-x-auto">
           {([
             { id: "contact" as const, label: "Contact Us", icon: MessageCircle },
             { id: "trust" as const, label: "Trust & Support", icon: Shield },
