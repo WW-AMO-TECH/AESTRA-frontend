@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Mail, Lock, ShieldCheck, Truck, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
+import Navbar from "@/components/Navbar";
 
 const Login = () => {
   const { login, googleLogin } = useAuth();
@@ -45,7 +46,8 @@ const Login = () => {
   };
 
   return (
-    <main className="relative min-h-screen overflow-x-hidden bg-[#f5f7f2]">
+    <main className="relative min-h-screen overflow-x-hidden bg-primary/10">
+      <Navbar />
       {/* DESKTOP BACKGROUND */}
       <div
         className="absolute inset-0 hidden bg-cover bg-center bg-no-repeat lg:block"
@@ -92,31 +94,16 @@ const Login = () => {
 
           {/* LOGIN SIDE */}
           <section className="flex min-h-screen items-center justify-center px-4 py-6 sm:px-6 lg:px-7 xl:px-8">
-            <div className="relative w-full max-w-[552px] rounded-[18px] bg-white px-6 py-7 shadow-[0_12px_50px_rgba(24,45,35,0.08)] sm:px-9 sm:py-8 lg:px-16 lg:py-9">
-
-              {/* TOP SIGN UP */}
-              <div className="flex justify-end">
-                <p className="text-[13px] text-[#526274]">
-                  Don’t have an account?{" "}
-                  <Link
-                    to="/signup"
-                    className="ml-1 font-semibold text-primary transition hover:text-[#116b38]"
-                  >
-                    Sign Up
-                  </Link>
-                </p>
-              </div>
+            <div className="relative w-full max-w-[552px] rounded-[18px] bg-white px-5 py-7 shadow-[0_12px_50px_rgba(24,45,35,0.08)] sm:px-9 sm:py-8 lg:px-16 lg:py-9">
 
               {/* HEADER */}
-              <div className="mt-10">
-                <h1 className="text-[31px] font-extrabold tracking-[-0.025em] text-[#142638] sm:text-[34px]">
-                  Welcome Back
-                </h1>
+              <h1 className="flex justify-center text-[24px] font-extrabold tracking-[-0.025em] text-[#142638] sm:text-[34px]">
+                Welcome Back
+              </h1>
 
-                <p className="mt-2 text-[15px] text-[#607084]">
-                  Log in to your account.
-                </p>
-              </div>
+              <p className="flex justify-center mt-2 text-[15px] text-[#607084]">
+                Log in to your account.
+              </p>
 
               {/* FORM */}
               <form onSubmit={handleSubmit} className="mt-10 space-y-5">
@@ -252,7 +239,7 @@ const Login = () => {
               </button>
 
               {/* BOTTOM SIGNUP */}
-              <div className="mt-8 text-center text-[13px] text-[#657487]">
+              <div className="mt-7 text-center text-[13px] text-[#657487]">
                 Don’t have an account?{" "}
                 <Link
                   to="/signup"

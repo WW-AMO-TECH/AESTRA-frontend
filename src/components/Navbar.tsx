@@ -124,7 +124,7 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className="sticky left-0 right-0 top-0 z-50 border-b border-border/60 bg-primary/10 backdrop-blur-xl">
+      <nav className="sticky left-0 right-0 top-0 z-50 border-b border-primary/30 bg-primary/10 backdrop-blur-xl">
 
         <ChristmasLights />
 

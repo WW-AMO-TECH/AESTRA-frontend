@@ -111,7 +111,7 @@ const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
           ${expanded ? "flex-[2.2] px-3" : "flex-1 px-0"}
           ${
             active
-              ? "bg-primary/10 text-primary"
+              ? "bg-primary/20 text-primary"
               : "text-muted-foreground hover:text-primary"
           }
         `}
@@ -185,7 +185,7 @@ const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
             }
             ${
               dashboardActive
-                ? "bg-primary/10 text-primary"
+                ? "bg-primary/20 text-primary"
                 : "text-muted-foreground hover:text-primary"
             }
           `}

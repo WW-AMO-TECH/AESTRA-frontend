@@ -733,7 +733,7 @@ const Dashboard = () => {
                       className="flex items-center gap-3"
                     >
                       <img
-                        src={`https://aestra.onrender.com${item.product?.images?.[0]?.image_url}`}
+                        src={`http://127.0.0.1:8000${item.product?.images?.[0]?.image_url}`}
                         alt={item.product?.name || "Product"}
                         className="h-12 w-12 rounded-lg border border-border object-cover"
                       />
@@ -811,7 +811,7 @@ const Dashboard = () => {
             >
               <div className="relative aspect-square bg-secondary">
                 <img
-                  src={`https://aestra.onrender.com${item.product?.images?.[0]?.image_url}`}
+                  src={`http://127.0.0.1:8000${item.product?.images?.[0]?.image_url}`}
                   alt={item.product?.name || "Product"}
                   className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                 />
@@ -1120,29 +1120,6 @@ const Dashboard = () => {
       <Navbar />
 
       <main className="container mx-auto max-w-7xl space-y-6 px-3 py-6 sm:px-5 lg:px-6 lg:py-8">
-
-        {/* PAGE HEADER */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span>Home</span>
-              <ChevronRight size={13} />
-              <span className="text-primary">My Account</span>
-            </div>
-
-            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-              My Account
-            </h1>
-          </div>
-
-          <button
-            onClick={() => changeTab("settings")}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-            aria-label="Account settings"
-          >
-            <Bell size={18} />
-          </button>
-        </div>
 
         {/* PROFILE / BUSINESS IDENTITY */}
         {renderIdentity()}

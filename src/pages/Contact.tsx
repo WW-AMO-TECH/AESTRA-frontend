@@ -38,7 +38,7 @@ const Contact = () => {
     setForm({ name: "", email: "", subject: "", message: "" });
   };
 
-  const inputCls = "w-full px-3 py-2.5 rounded-xl border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring transition-shadow";
+  const inputCls = "w-full px-3 py-2.5 rounded-xl border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition-shadow";
 
   return (
     <div className="min-h-screen bg-background">
@@ -48,7 +48,7 @@ const Contact = () => {
       <section className="py-10 md:py-14" style={{ background: "var(--gradient-hero)" }}>
         <div className="container mx-auto px-4 text-center">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="font-display text-2xl md:text-4xl font-bold text-primary-foreground mb-2">Get In Touch</h1>
+            <h1 className="text-2xl md:text-4xl font-bold text-primary-foreground mb-2">Get In Touch</h1>
             <p className="text-muted text-sm max-w-md mx-auto">Have a question, feedback, or need help? We're here for you.</p>
           </motion.div>
         </div>
@@ -71,18 +71,15 @@ const Contact = () => {
       </div>
 
       <div className="container mx-auto px-4 py-8">
-
         {/* Contact Us */}
         {activeSection === "contact" && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* Contact Info */}
             <div className="space-y-6">
-              <div>
-                <h2 className="font-display text-lg font-bold mb-4">Contact Information</h2>
                 <div className="space-y-4">
                   {[
-                    { icon: Mail, label: "Email", value: "help@SHOP2EASY.com", sub: "We respond within 24 hours" },
-                    { icon: Phone, label: "Phone", value: "+234 (0) 812 345 6789", sub: "Mon-Sat, 8am - 8pm WAT" },
+                    { icon: Mail, label: "Email", value: "help@shop2easy.com", sub: "We respond within 24 hours" },
+                    { icon: Phone, label: "Phone", value: "+234 (0) 903 409 0272", sub: "Mon-Sat, 8am - 8pm WAT" },
                     { icon: MapPin, label: "Address", value: "Ikeja City Mall, Lagos", sub: "Visit our showroom" },
                     { icon: Clock, label: "Business Hours", value: "Mon - Sat: 8am - 8pm", sub: "Sunday: 10am - 4pm" },
                   ].map(item => (
@@ -98,7 +95,6 @@ const Contact = () => {
                     </div>
                   ))}
                 </div>
-              </div>
 
               {/* Map placeholder */}
               <div className="glass-card p-4 rounded-2xl">
@@ -113,7 +109,7 @@ const Contact = () => {
 
             {/* Contact Form */}
             <div className="glass-card p-5 md:p-6 rounded-2xl h-fit">
-              <h2 className="font-display text-lg font-bold mb-4">Send a Message</h2>
+              <h2 className="text-lg font-bold mb-4">Send a Message</h2>
               <form onSubmit={handleSubmit} className="space-y-3">
                 <div>
                   <label className="text-xs font-medium mb-1 block">Name *</label>
@@ -142,21 +138,20 @@ const Contact = () => {
         {/* Trust & Support */}
         {activeSection === "trust" && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <h2 className="font-display text-lg font-bold mb-6 text-center">Why Trust Us?</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
               {trustPoints.map(t => (
-                <div key={t.title} className="glass-card p-5 rounded-2xl hover:shadow-xl border-1.5 border-primary text-center">
+                <div key={t.title} className="glass-card p-5 rounded-2xl hover:shadow-xl border-1.5 border-input text-center">
                   <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
                     <t.icon className="w-6 h-6 text-primary" />
                   </div>
-                  <h3 className="font-display font-semibold text-sm mb-1">{t.title}</h3>
+                  <h3 className="font-semibold text-sm mb-1">{t.title}</h3>
                   <p className="text-xs text-muted-foreground">{t.desc}</p>
                 </div>
               ))}
             </div>
 
-            <div className="glass-card p-5 md:p-8 rounded-2xl border border-primary max-w-2xl mx-auto text-center">
-              <h3 className="font-display font-bold text-base mb-2">Our Commitment</h3>
+            <div className="glass-card p-5 md:p-8 rounded-2xl border border-primary/50 max-w-2xl mx-auto text-center">
+              <h3 className="font-bold text-base mb-2">Our Commitment</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 At SHOP2EASY, customer satisfaction is our top priority. We ensure every product is genuine, every transaction is secure, and every customer is supported. With over 10,000 happy customers across Nigeria, we're building the most trusted tech marketplace in West Africa.
               </p>
@@ -167,12 +162,12 @@ const Contact = () => {
         {/* FAQ */}
         {activeSection === "faq" && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="max-w-2xl mx-auto">
-            <h2 className="font-display text-lg font-bold mb-6 text-center">Frequently Asked Questions</h2>
+            <h2 className="text-lg font-bold mb-6 text-center">Frequently Asked Questions</h2>
             <Accordion type="single" collapsible className="space-y-2">
               {faqs.map((faq, i) => (
                 <AccordionItem key={i} value={`faq-${i}`} className="glass-card rounded-xl border-none px-4">
                   <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">{faq.q}</AccordionTrigger>
-                  <AccordionContent className="text-xs text-muted-foreground pb-3">{faq.a}</AccordionContent>
+                  <AccordionContent className="text-xs text-primary/90 pb-3">{faq.a}</AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>
