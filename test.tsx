@@ -821,7 +821,7 @@ const BrandSection = () => {
                       src={
                         brand.logo.startsWith("http")
                           ? brand.logo
-                          : `http://127.0.0.1:8000/storage/${brand.logo}`
+                          : `https://aestra.onrender.com/storage/${brand.logo}`
                       }
                       alt={brand.name}
                       className="max-h-8 max-w-[80px] object-contain transition duration-300 group-hover:scale-105 sm:max-h-10 sm:max-w-[100px]"
@@ -1281,7 +1281,7 @@ const Index = () => {
         price: Number(product.price),
         tag: product.tag,
         image: product.images?.length
-          ? `http://127.0.0.1:8000${product.images[0].image_url}`
+          ? `https://aestra.onrender.com${product.images[0].image_url}`
           : "/placeholder.png",
         brand: {
           name: product.brand?.name,
