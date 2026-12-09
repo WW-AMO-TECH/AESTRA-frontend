@@ -68,7 +68,7 @@ const Login = () => {
   };
 
   const inputClass =
-    "h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/10";
+    "h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-base text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/10";
 
   return (
     <div className="min-h-screen bg-primary/20">

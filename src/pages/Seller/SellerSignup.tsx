@@ -43,8 +43,8 @@ const SellerSignup=()=>{
     }
   };
 
-  const inputClass="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10";
-  const textareaClass="min-h-[100px] w-full resize-none rounded-xl border border-input bg-background px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10";
+  const inputClass="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-base text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10";
+  const textareaClass="min-h-[100px] w-full resize-none rounded-xl border border-input bg-background px-4 py-3 text-base text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10";
 
   return(
     <div className="min-h-screen bg-primary/20">
@@ -121,18 +121,11 @@ const SellerSignup=()=>{
             </section>
 
             {/* SIGNUP FORM */}
-            <section className="flex justify-center px-5 py-8 sm:px-8 sm:py-10 lg:px-10 xl:px-14">
+            <section className="flex justify-center px-5 py-4 sm:px-8 sm:py-10 lg:px-10 xl:px-14">
               <div className="w-full max-w-[570px]">
-
-                <div className="mb-6">
-                  <p className="flex justify-center mb-2 text-sm font-bold uppercase tracking-[0.14em] text-primary">
-                    BECOME A SELLER
-                  </p>
-
-                  <p className="flex justify-center mt-2 text-sm text-muted-foreground">
-                    Submit your details to start selling on SHOP2EASY.
-                  </p>
-                </div>
+                <p className="flex justify-center mb-3 text-xs font-bold uppercase tracking-[0.14em] text-primary">
+                  BECOME A SELLER
+                </p>
 
                 <button
                   type="button"
@@ -242,7 +235,7 @@ const SellerSignup=()=>{
                         onChange={e=>update("password",e.target.value)}
                         placeholder="Create a password"
                         autoComplete="new-password"
-                        className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-11 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-11 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                       />
                       <button
                         type="button"

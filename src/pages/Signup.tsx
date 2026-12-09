@@ -93,7 +93,7 @@ const Signup = () => {
   };
 
   const inputBase =
-    "h-12 w-full rounded-xl border bg-background pl-12 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/10";
+    "h-12 w-full rounded-xl border bg-background pl-12 pr-4 text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/10";
 
   const iconCls =
     "absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground";
