@@ -47,7 +47,7 @@ const SellerSignup=()=>{
   const textareaClass="min-h-[100px] w-full resize-none rounded-xl border border-input bg-background px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10";
 
   return(
-    <div className="min-h-screen bg-muted/30">
+    <div className="min-h-screen bg-primary/20">
       <Navbar/>
 
       <div className="px-3 py-5 sm:px-5 sm:py-8 lg:px-8">
@@ -125,15 +125,11 @@ const SellerSignup=()=>{
               <div className="w-full max-w-[570px]">
 
                 <div className="mb-6">
-                  <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-primary">
+                  <p className="flex justify-center mb-2 text-sm font-bold uppercase tracking-[0.14em] text-primary">
                     BECOME A SELLER
                   </p>
 
-                  <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-[34px]">
-                    Create Your Store
-                  </h1>
-
-                  <p className="mt-2 text-sm text-muted-foreground">
+                  <p className="flex justify-center mt-2 text-sm text-muted-foreground">
                     Submit your details to start selling on SHOP2EASY.
                   </p>
                 </div>

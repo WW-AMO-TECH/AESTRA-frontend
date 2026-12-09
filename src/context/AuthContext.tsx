@@ -1,6 +1,3 @@
-
-
-
 import {
   createContext,
   useContext,
@@ -41,10 +38,18 @@ interface AuthContextType {
   user: User | null;
   setAuthUser: (token: string, user: User) => void;
   loading: boolean;
+  // login: (
+  //   email: string,
+  //   password: string
+  // ) => Promise<boolean>;
   login: (
     email: string,
     password: string
-  ) => Promise<boolean>;
+  ) => Promise<User>;
+  wishlistIds: number[];
+  wishlistLoading: boolean;
+  fetchWishlist: () => Promise<void>;
+  toggleWishlist: (productId: number) => Promise<void>;
   signup: (
     name: string,
     email: string,
@@ -114,6 +119,8 @@ export const AuthProvider = ({
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [cart, setCart] = useState<any[]>([]);
+  const [wishlistIds, setWishlistIds] = useState<number[]>([]);
+  const [wishlistLoading, setWishlistLoading] = useState(false);
 
   const setAuthUser = (
     token: string,
@@ -395,6 +402,70 @@ export const AuthProvider = ({
     return !!res.data;
   };
 
+  // FETCH WISHLIST
+  const fetchWishlist = async () => {
+    if (!getToken() || user?.role !== "user") {
+      setWishlistIds([]);
+      setWishlistLoading(false);
+      return;
+    }
+
+    setWishlistLoading(true);
+
+    try {
+      const res = await api.get("/wishlist", authHeaders());
+
+      const data = res?.data;
+
+      const wishlist = Array.isArray(data)
+        ? data
+        : data?.wishlist ?? [];
+
+      const ids = wishlist
+        .map((item: any) =>
+          Number(item.product_id ?? item.product?.id)
+        )
+        .filter((id: number) => Number.isFinite(id) && id > 0);
+
+        const uniqueIds: number[] = Array.from(new Set<number>(ids));
+        setWishlistIds(uniqueIds);
+    } catch (error) {
+      console.error("Failed to fetch wishlist:", error);
+      setWishlistIds([]);
+    } finally {
+      setWishlistLoading(false);
+    }
+  };
+
+  // TOGGLE WISHLIST
+  const toggleWishlist = async (productId: number) => {
+    if (!user || user.role !== "user") {
+      throw new Error("Please login first");
+    }
+
+    const alreadyWishlisted = wishlistIds.includes(productId);
+    const previousWishlist = wishlistIds;
+
+    // Update the heart immediately
+    setWishlistIds((prev) =>
+      alreadyWishlisted
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId]
+    );
+
+    try {
+      if (alreadyWishlisted) {
+        await api.delete(`/wishlist/${productId}`, authHeaders());
+      } else {
+        await api.post(`/wishlist/${productId}`, {}, authHeaders());
+      }
+    } catch (error) {
+      // Restore previous state if the API request fails
+      setWishlistIds(previousWishlist);
+      throw error;
+    }
+  };
+
   // FETCH CART
   const fetchCart = async () => {
     if (
@@ -509,6 +580,16 @@ export const AuthProvider = ({
     }
   }, [user]);
 
+  // WISHLIST AUTO LOAD
+  useEffect(() => {
+    if (user?.role === "user") {
+      fetchWishlist();
+    } else {
+      setWishlistIds([]);
+      setWishlistLoading(false);
+    }
+  }, [user?.id, user?.role]);
+
   // CART LOCAL STORAGE SYNC
   useEffect(() => {
     localStorage.setItem(
@@ -548,6 +629,8 @@ export const AuthProvider = ({
 
       setUser(null);
       setCart([]);
+      setWishlistIds([]);
+      setWishlistLoading(false);
     }
   };
 
@@ -570,6 +653,10 @@ export const AuthProvider = ({
         removeFromCart,
         updateQuantity,
         clearCart,
+        wishlistIds,
+        wishlistLoading,
+        fetchWishlist,
+        toggleWishlist,
         logout,
       }}
     >

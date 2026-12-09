@@ -1119,7 +1119,7 @@ const Dashboard = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      <main className="container mx-auto max-w-7xl space-y-6 px-3 py-6 sm:px-5 lg:px-6 lg:py-8">
+      <main className="container mx-auto max-w-7xl space-y-6 px-3 py-6 pb-20 sm:px-5 lg:px-6 lg:py-8">
 
         {/* PROFILE / BUSINESS IDENTITY */}
         {renderIdentity()}

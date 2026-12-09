@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import LiveChat from "@/pages/LiveChat";
 import ProductCard from "@/components/ProductCard";
 import axios from "@/api/axios";
 import { formatPrice } from "@/lib/utils";
@@ -706,7 +707,7 @@ const BackToTop = () => {
       type="button"
       aria-label="Back to top"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className="fixed bottom-20 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg"
+      className="fixed bottom-40 right-4 min-[836px]:bottom-24 min-[836px]:right-6 z-50 flex h-9 w-9 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg"
     >
       <ArrowUp size={18} />
     </button>
@@ -775,6 +776,7 @@ const Index = () => {
       </main>
 
       <Footer />
+      <LiveChat />
       <BackToTop />
     </div>
   );

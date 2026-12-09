@@ -45,6 +45,7 @@ import Analytics from "./pages/SuperAdmin/Analytics";
 import Reviews from "./pages/SuperAdmin/Reviews";
 import SellerReviews from "./pages/Seller/Reviews";
 import SuperAdminDashboard from "./pages/SuperAdmin/SuperAdminDashboard";
+import LiveChat from "./pages/LiveChat";
 
 const queryClient = new QueryClient();
 
@@ -108,6 +109,7 @@ const App = () => (
 
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              <LiveChat />
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>

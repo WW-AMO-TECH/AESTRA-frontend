@@ -128,7 +128,7 @@ const Navbar = () => {
 
         <ChristmasLights />
 
-        <div className="mx-auto flex min-w-0 max-w-[1480px] items-center gap-3 px-3 py-1 sm:gap-5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex min-w-0 max-w-[1480px] items-center gap-3 px-2 py-1 sm:gap-5 sm:px-6 lg:px-8">
 
           {/* SITE LOGO - ALL SCREEN SIZES */}
           <Link to="/" className="shrink-0">
