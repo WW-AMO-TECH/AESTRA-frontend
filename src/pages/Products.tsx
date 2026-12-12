@@ -84,7 +84,7 @@ const writeCache = (key: string, data: unknown) => {
 const getImageUrl = (product: Product) => {
   const image = product.images?.[0]?.image_url;
   if (!image) return "/placeholder.png";
-  return image.startsWith("http") ? image : `http://127.0.0.1:8000${image}`;
+  return image.startsWith("http") ? image : `https://aestra.onrender.com${image}`;
 };
 
 const PRICE_RANGES = [

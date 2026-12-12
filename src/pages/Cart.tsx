@@ -7,7 +7,7 @@ import Navbar from "@/components/Navbar";
 import { formatPrice } from "@/lib/utils";
 import { broadcastCartCount } from "@/hooks/useLiveCartCount";
 
-const API_IMAGE = "http://127.0.0.1:8000";
+const API_IMAGE = "https://aestra.onrender.com";
 // Nav badge shows total units (true) or number of different products (false). Match your Navbar.
 const BADGE_COUNTS_QUANTITY = true;
 const SAVE_DELAY = 350; // ms to wait for more clicks before saving to the server
