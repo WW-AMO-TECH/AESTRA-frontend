@@ -169,7 +169,7 @@
   }
 }
 
-/* CHRISTMAS PRELOADER ANIMATIONS */
+/* CHRISTMAS THEME PRELOADER ANIMATIONS */
 
 @keyframes preloader-snow-fall {
   0% {
@@ -257,7 +257,6 @@
     animation: none !important;
   }
 }
-
 
 .christmas-nav-light {
   position: relative;

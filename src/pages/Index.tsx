@@ -14,7 +14,7 @@ import ProductCard from "@/components/ProductCard";
 import axios from "@/api/axios";
 import { formatPrice } from "@/lib/utils";
 
-const API_URL = "https://aestra.onrender.com";
+const API_URL = "http://127.0.0.1:8000";
 const assetUrl = (path: string) => (path.startsWith("http") ? path : `${API_URL}${path}`);
 const WRAP = "mx-auto w-full max-w-[1500px] px-3";
 

@@ -19,8 +19,8 @@ const Preloader = () => {
 
         fadeTimer = setTimeout(() => {
           setIsVisible(false);
-        }, 500);
-      }, 3500);
+        }, 300);
+      }, 2000);
     };
 
     if (document.readyState === "complete") {

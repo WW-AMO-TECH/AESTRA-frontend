@@ -76,7 +76,7 @@ const SellerLogin = () => {
   };
 
   const inputClass =
-    "h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-base sm:text-base text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/10";
+    "h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-base text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/10";
 
   return (
     <div className="min-h-screen bg-primary/20">
@@ -201,7 +201,7 @@ const SellerLogin = () => {
                   {/* EMAIL */}
                   <div>
                     <label className="mb-2 block text-xs font-bold text-foreground">
-                      Email Address <span className="text-destructive">*</span>
+                      Email Address or Phone Number{" "} <span className="text-destructive">*</span>
                     </label>
 
                     <div className="relative">
@@ -212,7 +212,7 @@ const SellerLogin = () => {
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Enter your email address"
+                        placeholder="Enter your email address or phone number"
                         autoComplete="username"
                         className={inputClass}
                       />
@@ -294,6 +294,11 @@ const SellerLogin = () => {
                     Become a Seller
                   </Link>
                 </p>
+
+                {/* DIVIDER */}
+                <div className="my-5 flex items-center gap-3">
+                  <div className="h-px flex-1 bg-border" />
+                </div>
 
               </div>
             </section>

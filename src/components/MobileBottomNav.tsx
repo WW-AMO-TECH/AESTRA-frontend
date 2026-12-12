@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
+import { useLiveCartCount } from "@/hooks/useLiveCartCount";
 
 import {
   Home,
@@ -61,7 +62,8 @@ const Decorations = () => (
   </div>
 );
 
-const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
+const MobileBottomNav = ({ cartCount: serverCount }: MobileBottomNavProps) => {
+  const cartCount = useLiveCartCount(serverCount);
   const location = useLocation();
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
@@ -107,11 +109,11 @@ const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
         onBlur={() => setHoveredItem(null)}
         className={`
           relative flex h-10 min-w-0 items-center justify-center
-          rounded-full transition-all duration-300 ease-out
+          rounded-full border-1 border-primary transition-all duration-300 ease-out
           ${expanded ? "flex-[2.2] px-3" : "flex-1 px-0"}
           ${
             active
-              ? "bg-primary/20 text-primary"
+              ? "bg-white/70 text-primary shadow-sm dark:bg-white/20"
               : "text-muted-foreground hover:text-primary"
           }
         `}
@@ -158,9 +160,11 @@ const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
         className="
           pointer-events-auto mx-auto flex w-full max-w-md
           items-center gap-1 rounded-full
-          relative border border-primary bg-background/90 p-1.5
-          shadow-[0_8px_35px_rgba(0,0,0,0.16)]
-          backdrop-blur-2xl backdrop-saturate-150
+          relative overflow-hidden p-1.5
+          border border-white/50 bg-white/40 ring-1 ring-primary/20
+          dark:border-white/15 dark:bg-white/10
+          shadow-[0_8px_32px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.7)]
+          backdrop-blur-xl backdrop-saturate-150
         "
       >
         <Decorations />
@@ -185,7 +189,7 @@ const MobileBottomNav = ({ cartCount }: MobileBottomNavProps) => {
             }
             ${
               dashboardActive
-                ? "bg-primary/20 text-primary"
+                ? "bg-white/70 text-primary shadow-sm dark:bg-white/20"
                 : "text-muted-foreground hover:text-primary"
             }
           `}

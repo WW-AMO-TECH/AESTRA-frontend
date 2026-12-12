@@ -173,17 +173,17 @@ const Navbar = () => {
           >
             <div className="flex h-9 w-full items-center rounded-full border border-primary/50 bg-muted/30 transition-all focus-within:border-primary focus-within:bg-background focus-within:ring-2 focus-within:ring-primary/10">
 
-              <Search className="ml-3 h-4 w-4 shrink-0 text-muted-foreground" />
-
+              <Search className="ml-3 h-4 w-4 shrink-0 text-primary/70" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search products..."
                 aria-label="Search products"
-                className="min-w-0 flex-1 bg-transparent px-2 text-xs outline-none placeholder:text-muted-foreground"
+                style={{ fontSize: 16 }}
+                className="min-w-0 flex-1 bg-transparent px-2 outline-none placeholder:text-primary/70"
               />
-
+              
               {search && (
                 <button
                   type="button"

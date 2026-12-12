@@ -1,8 +1,8 @@
-import { useState, useMemo, useEffect, useCallback, useRef, ReactNode } from "react";
+import { useState, useMemo, useEffect, useRef, ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import axios from "@/api/axios";
 import {
-  Search, SlidersHorizontal, Loader2, ChevronLeft, ChevronRight,
+  Search, SlidersHorizontal, ChevronLeft, ChevronRight,
   X, ChevronDown, Grid2X2, List, Snowflake, Gift,
 } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
@@ -30,6 +30,7 @@ type Product = {
 };
 
 type Option = { id: number | string; name: string };
+type ViewMode = "grid" | "list";
 
 type Filters = {
   category: string;
@@ -49,6 +50,10 @@ type FilterProps = Filters & {
   setCondition: (v: string) => void;
   setMinPrice: (v: string) => void;
   setMaxPrice: (v: string) => void;
+  sortBy: string;
+  setSortBy: (v: string) => void;
+  viewMode: ViewMode;
+  setViewMode: (v: ViewMode) => void;
   onReset: () => void;
 };
 
@@ -56,10 +61,30 @@ type FilterProps = Filters & {
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
+/* Saved copies of backend data, so pages paint instantly and refresh quietly. */
+const memory = new Map<string, unknown>();
+
+const readCache = <T,>(key: string, fallback: T): T => {
+  if (memory.has(key)) return memory.get(key) as T;
+  try {
+    const saved = sessionStorage.getItem(key);
+    if (saved) {
+      memory.set(key, JSON.parse(saved));
+      return memory.get(key) as T;
+    }
+  } catch { /* storage blocked */ }
+  return fallback;
+};
+
+const writeCache = (key: string, data: unknown) => {
+  memory.set(key, data);
+  try { sessionStorage.setItem(key, JSON.stringify(data)); } catch { /* storage full */ }
+};
+
 const getImageUrl = (product: Product) => {
   const image = product.images?.[0]?.image_url;
   if (!image) return "/placeholder.png";
-  return image.startsWith("http") ? image : `https://aestra.onrender.com${image}`;
+  return image.startsWith("http") ? image : `http://127.0.0.1:8000${image}`;
 };
 
 const PRICE_RANGES = [
@@ -72,10 +97,10 @@ const PRICE_RANGES = [
 
 const SORTS = [
   ["newest", "Newest"],
-  ["price-low", "Price: Low to High"],
-  ["price-high", "Price: High to Low"],
   ["discount", "Biggest Discount"],
   ["rating", "Highest Rated"],
+  ["price-low", "Price: Low to High"],
+  ["price-high", "Price: High to Low"],
 ];
 
 const STRIPE =
@@ -273,6 +298,47 @@ const DealsCarousel = () => {
     </section>
   );
 };
+
+/* ---------- LOADING PLACEHOLDER ---------- */
+
+const ProductSkeleton = () => (
+  <div
+    aria-hidden
+    className="overflow-hidden rounded-2xl border border-white/70 bg-white/50 p-2 shadow-sm backdrop-blur-md"
+  >
+    <div className="aspect-square animate-pulse rounded-xl bg-slate-200/80" />
+    <div className="space-y-2 px-1 pb-1 pt-3">
+      <div className="h-3 w-4/5 animate-pulse rounded bg-slate-200/80" />
+      <div className="h-3 w-1/2 animate-pulse rounded bg-slate-200/80" />
+      <div className="h-8 animate-pulse rounded-lg bg-slate-200/80" />
+    </div>
+  </div>
+);
+
+const ViewToggle = ({
+  mode, onChange, className,
+}: {
+  mode: ViewMode;
+  onChange: (m: ViewMode) => void;
+  className?: string;
+}) => (
+  <div className={cx("rounded-lg border border-slate-200 bg-white p-1 shadow-sm", className)}>
+    {([["grid", Grid2X2], ["list", List]] as const).map(([m, Icon]) => (
+      <button
+        key={m}
+        type="button"
+        aria-label={`${m} view`}
+        onClick={() => onChange(m)}
+        className={cx(
+          "rounded-md p-1.5",
+          mode === m ? "bg-primary text-white" : "text-slate-400 hover:bg-slate-50"
+        )}
+      >
+        <Icon className="h-3.5 w-3.5" />
+      </button>
+    ))}
+  </div>
+);
 
 /* ---------- FILTER PARTS ---------- */
 
@@ -536,7 +602,28 @@ const FilterBar = (p: FilterProps) => {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-2.5">
+      <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-5 py-2.5">
+        <span className="shrink-0 text-[10px] font-semibold text-slate-400">Sort by:</span>
+        {SORTS.map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={p.sortBy === value}
+            onClick={() => p.setSortBy(value)}
+            className={cx(
+              "rounded-full border px-3 py-1.5 text-[11px] font-semibold transition",
+              p.sortBy === value
+                ? "border-primary bg-primary text-white shadow-sm"
+                : "border-slate-200 bg-white text-slate-600 hover:border-primary hover:text-primary"
+            )}
+          >
+            {label}
+          </button>
+        ))}
+        <ViewToggle mode={p.viewMode} onChange={p.setViewMode} className="ml-auto flex" />
+      </div>
+
+      <div className="flex items-center gap-2 rounded-b-2xl border-t border-slate-100 bg-slate-50/60 px-5 py-2.5">
         <span className="flex shrink-0 items-center gap-1 text-[10px] font-semibold text-slate-400">
           <Gift className="h-3.5 w-3.5 text-red-500" />
           Quick budgets:
@@ -648,11 +735,6 @@ const Products = () => {
   const urlSearch = params.get("search")?.trim() || "";
   const urlCategory = params.get("category") || "";
 
-  const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Option[]>([]);
-  const [brands, setBrands] = useState<Option[]>([]);
-  const [loading, setLoading] = useState(true);
-
   const [search, setSearch] = useState(urlSearch);
   const [category, setCategory] = useState(urlCategory);
   const [brand, setBrand] = useState("");
@@ -662,9 +744,17 @@ const Products = () => {
   const [maxPrice, setMaxPrice] = useState("");
 
   const [sortBy, setSortBy] = useState("newest");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [mobileFilters, setMobileFilters] = useState(false);
   const [page, setPage] = useState(1);
+
+  const key = `s2e_products:${JSON.stringify([search, category, brand, grade, condition])}`;
+  const [products, setProducts] = useState<Product[]>(() => readCache(key, []));
+  const [categories, setCategories] = useState<Option[]>(() => readCache("s2e_categories", []));
+  const [brands, setBrands] = useState<Option[]>(() => readCache("s2e_brands", []));
+  const [loading, setLoading] = useState(() => readCache<Product[] | null>(key, null) === null);
+  const shown = useRef(0);
+  shown.current = products.length;
 
   const listTopRef = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
@@ -672,42 +762,57 @@ const Products = () => {
   useEffect(() => setSearch(urlSearch), [urlSearch]);
   useEffect(() => setCategory(urlCategory), [urlCategory]);
 
-  /* DATA */
+  /* DATA: show the saved copy instantly, then refresh in the background */
 
-  const fetchProducts = useCallback(async () => {
-    try {
-      setLoading(true);
-      const res = await axios.get("/products", {
-        params: {
-          search: search || undefined,
-          category: category || undefined,
-          brand: brand || undefined,
-          grade: grade || undefined,
-          condition: condition || undefined,
-        },
-      });
-      setProducts(res.data.data ?? res.data ?? []);
-    } catch (error) {
-      console.error("PRODUCT API ERROR:", error);
-      setProducts([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [search, category, brand, grade, condition]);
+  useEffect(() => {
+    const saved = readCache<Product[] | null>(key, null);
+    if (saved) setProducts(saved);
+    // While typing a search, keep the current list on screen instead of flashing placeholders.
+    setLoading(!saved && (!search || shown.current === 0));
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await axios.get("/products", {
+          params: {
+            search: search || undefined,
+            category: category || undefined,
+            brand: brand || undefined,
+            grade: grade || undefined,
+            condition: condition || undefined,
+          },
+          signal: ctrl.signal,
+        });
+        const list: Product[] = res.data.data ?? res.data ?? [];
+        writeCache(key, list);
+        setProducts(list);
+      } catch (error) {
+        if (ctrl.signal.aborted) return;
+        console.error("PRODUCT API ERROR:", error);
+        if (!saved) setProducts([]);
+      } finally {
+        if (!ctrl.signal.aborted) setLoading(false);
+      }
+    }, search ? 400 : 0);
+
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [key, search, category, brand, grade, condition]);
 
   useEffect(() => {
     Promise.all([axios.get("/categories"), axios.get("/brands")])
       .then(([c, b]) => {
-        setCategories(c.data.data ?? c.data ?? []);
-        setBrands(b.data.data ?? b.data ?? []);
+        const cats = c.data.data ?? c.data ?? [];
+        const brs = b.data.data ?? b.data ?? [];
+        writeCache("s2e_categories", cats);
+        writeCache("s2e_brands", brs);
+        setCategories(cats);
+        setBrands(brs);
       })
       .catch((error) => console.error("FILTER API ERROR:", error));
   }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(fetchProducts, search ? 400 : 0);
-    return () => clearTimeout(timer);
-  }, [fetchProducts, search]);
 
   /* FILTER + SORT + PAGINATE */
 
@@ -760,22 +865,14 @@ const Products = () => {
     categories, brands,
     category, brand, grade, condition, minPrice, maxPrice,
     setCategory, setBrand, setGrade, setCondition, setMinPrice, setMaxPrice,
+    sortBy, setSortBy, viewMode, setViewMode,
     onReset: resetFilters,
   };
 
-  const viewBtn = (mode: "grid" | "list", icon: ReactNode) => (
-    <button
-      type="button"
-      aria-label={`${mode} view`}
-      onClick={() => setViewMode(mode)}
-      className={cx(
-        "rounded-md p-1.5",
-        viewMode === mode ? "bg-primary text-white" : "text-slate-400 hover:bg-slate-50"
-      )}
-    >
-      {icon}
-    </button>
-  );
+  const gridCls =
+    viewMode === "grid"
+      ? "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-4 xl:grid-cols-5"
+      : "grid grid-cols-2 gap-3 sm:grid-cols-1 sm:gap-4";
 
   const emptyBox = cx(
     "flex min-h-[260px] items-center justify-center rounded-2xl border",
@@ -801,26 +898,7 @@ const Products = () => {
             ref={listTopRef}
             className="min-w-0 scroll-mt-20 pb-24 min-[836px]:pb-8"
           >
-            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-                  {search ? `Search results for "${search}"` : "All Products"}
-                  {!search && (
-                    <span
-                    className={cx(
-                      "inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5",
-                      "text-[9px] font-bold uppercase tracking-wide text-red-600"
-                    )}>
-                      <Snowflake className="h-3 w-3" />
-                      Holiday picks
-                    </span>
-                  )}
-                </h2>
-                <p className="text-[11px] text-slate-400">
-                  Showing <span className="font-medium text-slate-500">{range}</span> of{" "}
-                  {filtered.length} products
-                </p>
-              </div>
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:hidden">
 
               <div className="flex w-full items-center gap-2 sm:w-auto">
                 <button
@@ -867,28 +945,16 @@ const Products = () => {
                   )} />
                 </div>
 
-                <div className="hidden rounded-lg border border-slate-200 bg-white p-1 shadow-sm sm:flex">
-                  {viewBtn("grid", <Grid2X2 className="h-3.5 w-3.5" />)}
-                  {viewBtn("list", <List className="h-3.5 w-3.5" />)}
-                </div>
+                <ViewToggle mode={viewMode} onChange={setViewMode} className="hidden sm:flex" />
               </div>
             </div>
 
             {loading ? (
-              <div className={emptyBox}>
-                <div className="text-center">
-                  <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
-                  <p className="mt-3 text-xs text-slate-400">Loading products...</p>
-                </div>
+              <div className={gridCls}>
+                {Array.from({ length: 10 }, (_, i) => <ProductSkeleton key={i} />)}
               </div>
             ) : visibleProducts.length ? (
-              <div
-                className={
-                  viewMode === "grid"
-                    ? "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-4 xl:grid-cols-5"
-                    : "grid grid-cols-2 gap-3 sm:grid-cols-1 sm:gap-4"
-                }
-              >
+              <div className={gridCls}>
                 {visibleProducts.map((product, index) => (
                   <ProductCard
                     key={product.id}

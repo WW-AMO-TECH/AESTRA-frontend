@@ -51,7 +51,7 @@ const PaymentSuccess = () => {
   }, [reference, navigate]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <div className="min-h-screen flex items-center justify-center bg-primary/20 px-4">
       <div className="w-full max-w-md text-center space-y-6 glass-card p-8 rounded-2xl animate-fade-in">
         <div className="flex justify-center">
           <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center">

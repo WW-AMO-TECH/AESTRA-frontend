@@ -38,10 +38,6 @@ interface AuthContextType {
   user: User | null;
   setAuthUser: (token: string, user: User) => void;
   loading: boolean;
-  // login: (
-  //   email: string,
-  //   password: string
-  // ) => Promise<boolean>;
   login: (
     email: string,
     password: string
@@ -497,21 +493,31 @@ export const AuthProvider = ({
   };
 
   // ADD TO CART
-  const addToCart = async (
-    product: any,
-    options?: any
-  ) => {
-    await api.post(
-      "/cart",
-      {
+  const addToCart = async (product: any, options?: any) => {
+    try {
+      console.log("Adding product to cart:", {
         product_id: product.id,
         quantity: 1,
-        options,
-      },
-      authHeaders()
-    );
+        product_status: product.status,
+        stock: product.stock,
+      });
 
-    await fetchCart();
+      const response = await api.post("/cart", {
+          product_id: product.id,
+          quantity: 1,
+          options,
+        },
+        authHeaders()
+      );
+
+      await fetchCart();
+
+      return response.data;
+    } catch (error: any) {
+      console.error("Cart error:", error.response?.data);
+      console.error("HTTP status:", error.response?.status);
+      throw error;
+    }
   };
 
   // UPDATE CART QUANTITY

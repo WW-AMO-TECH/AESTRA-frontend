@@ -11,7 +11,7 @@ const PaymentFailed = () => {
     "Unable to complete your payment. Please try again.";
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-primary/20">
       <Navbar />
 
       <main className="min-h-[calc(100vh-80px)] flex items-center justify-center px-4 py-10">

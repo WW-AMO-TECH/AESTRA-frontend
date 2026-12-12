@@ -1,6 +1,6 @@
-
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Heart, ShoppingCart } from "lucide-react";
+import { Check, Heart, Loader2, Plus } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
@@ -10,6 +10,7 @@ type Product = {
   id: number;
   name: string;
   price: number;
+  original_price?: number;
   image: string;
   brand?: {
     name?: string;
@@ -29,6 +30,8 @@ interface ProductCardProps {
 
 const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
   const navigate = useNavigate();
+  const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
 
   const {
     user,
@@ -40,6 +43,11 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
   if (!product) return null;
 
   const isWishlisted = wishlistIds.includes(product.id);
+
+  const hasOldPrice =
+    !!product.discount_percentage &&
+    !!product.original_price &&
+    product.original_price > product.price;
 
   const conditionColor =
     product.condition === "Refurbished"
@@ -71,11 +79,14 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
     }
   };
 
+  
   const handleAddToCart = async (
     e: React.MouseEvent<HTMLButtonElement>
   ) => {
     e.preventDefault();
     e.stopPropagation();
+
+    if (adding) return;
 
     if (!user) {
       toast.error("Please login first. Redirecting to login...");
@@ -87,12 +98,24 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
       return;
     }
 
+    setAdding(true);
+
     try {
       await addToCart(product);
-      toast.success("Added to cart");
-    } catch (error) {
+
+      setAdded(true);
+      setTimeout(() => setAdded(false), 1500);
+      toast.success("Added to cart successfully!");
+    } catch (error: any) {
       console.error("Add to cart failed:", error);
-      toast.error("Unable to add product to cart");
+      console.error("Response:", error.response?.data);
+
+      toast.error(
+        error.response?.data?.message ||
+        "Unable to add product to cart"
+      );
+    } finally {
+      setAdding(false);
     }
   };
 
@@ -102,7 +125,7 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
       className="
-        group w-full overflow-hidden rounded-xl sm:rounded-2xl
+        group flex h-full w-full flex-col overflow-hidden rounded-xl sm:rounded-2xl
         border border-black/10 bg-white shadow-sm
         transition-all duration-300
         hover:shadow-lg
@@ -203,108 +226,101 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
         )}
       </div>
 
-      {/* PRODUCT INFO */}
-      <div className="p-2">
-        {/* BRAND */}
-        {product.brand?.name && (
-          <div className="mb-1 flex items-center gap-1">
-            {product.brand.logo_url && (
+      {/* PRODUCT INFO + ADD BUTTON (on opposite sides) */}
+      <div className="flex flex-1 items-end gap-2 p-2">
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* BRAND */}
+          <div className="mb-1 flex h-4 items-center gap-1">
+            {product.brand?.logo_url && (
               <img
                 src={product.brand.logo_url}
                 alt={product.brand.name}
                 loading="lazy"
-                className="
-                  h-4 w-4 rounded-full
-                  border object-cover
-                  sm:h-5 sm:w-5
-                "
+                className="h-4 w-4 rounded-full border object-cover sm:h-5 sm:w-5"
               />
             )}
 
-            <span
-              className="
-                truncate text-[9px] font-medium
-                text-slate-500 sm:text-[11px]
-              "
-            >
-              {product.brand.name}
+            <span className="truncate text-[9px] font-medium text-slate-500 sm:text-[11px]">
+              {product.brand?.name}
             </span>
           </div>
-        )}
 
-        {/* PRODUCT NAME */}
-        <Link
-          to={`/products/${product.id}`}
-          className="
-            block line-clamp-2
-            min-h-[20px]
-            text-[11px] font-semibold
-            leading-4 text-slate-900
-            transition-colors hover:text-primary
-            sm:min-h-[18px]
-            sm:text-[13px] sm:leading-4
-          "
-        >
-          {product.name}
-        </Link>
+          {/* PRODUCT NAME (always two lines tall, so cards stay equal) */}
+          <Link
+            to={`/products/${product.id}`}
+            className="
+              line-clamp-2 h-6
+              text-[11px] font-semibold leading-4 text-slate-900
+              transition-colors hover:text-primary
+              sm:text-[13px]
+            "
+          >
+            {product.name}
+          </Link>
 
-        {/* RATING */}
-        {product.rating !== null &&
-        product.rating !== undefined &&
-        product.reviews_count &&
-        product.reviews_count > 0 ? (
-          <div className="flex items-center gap-1">
-            <div className="flex">
-              {Array.from({
-                length: Math.round(product.rating),
-              }).map((_, i) => (
-                <span
-                  key={i}
-                  className="text-[9px] leading-none text-yellow-400 sm:text-[11px]"
-                >
-                  ★
-                </span>
-              ))}
+          {/* RATING */}
+          {product.rating !== null &&
+          product.rating !== undefined &&
+          product.reviews_count &&
+          product.reviews_count > 0 ? (
+            <div className="flex min-h-[14px] items-center gap-1">
+              <div className="flex">
+                {Array.from({ length: Math.round(product.rating) }).map((_, i) => (
+                  <span
+                    key={i}
+                    className="text-[9px] leading-none text-yellow-400 sm:text-[11px]"
+                  >
+                    ★
+                  </span>
+                ))}
+              </div>
+
+              <span className="text-[8px] text-slate-400 sm:text-[10px]">
+                ({product.reviews_count})
+              </span>
             </div>
+          ) : (
+            <p className="min-h-[14px] text-[8px] text-slate-400 sm:text-[10px]">
+              No ratings
+            </p>
+          )}
 
-            <span className="text-[8px] text-slate-400 sm:text-[10px]">
-              ({product.reviews_count})
+          {/* PRICE */}
+          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5">
+            <span className="text-[13px] font-bold text-slate-900 sm:text-[15px]">
+              {formatPrice(product.price)}
             </span>
-          </div>
-        ) : (
-          <p className="text-[8px] text-slate-400 sm:text-[10px]">
-            No ratings
-          </p>
-        )}
 
-        {/* PRICE */}
-        <p className="mt-1.5 text-[13px] font-bold text-slate-900 sm:text-[15px]">
-          {formatPrice(product.price)}
-        </p>
+            {hasOldPrice && (
+              <span className="text-[9px] text-slate-400 line-through sm:text-[11px]">
+                {formatPrice(product.original_price!)}
+              </span>
+            )}
+          </div>
+        </div>
 
         {/* ADD TO CART */}
         <button
           type="button"
           onClick={handleAddToCart}
-          className="
-            group/cart mt-2 flex h-8 w-full
-            items-center justify-center gap-1.5
-            rounded-lg bg-primary px-2
-            text-[10px] font-semibold text-white
+          disabled={adding}
+          aria-label="Add to cart"
+          className={`
+            flex h-9 w-9 shrink-0 items-center justify-center
+            rounded-full text-white shadow-sm
             transition-all duration-200
-            hover:scale-[1.02] hover:bg-primary/90
-            active:scale-[0.98]
-            sm:h-9 sm:text-[11px]
-          "
+            hover:scale-110 active:scale-90
+            disabled:opacity-80
+            ${added ? "bg-green-600" : "bg-primary hover:bg-primary/90"}
+          `}
         >
-          <ShoppingCart
-            size={13}
-            className="
-              transition-transform duration-200
-              group-hover/cart:animate-[wiggle_0.35s_ease-in-out]
-            "
-          />
-          Add to Cart
+          {adding ? (
+            <Loader2 size={16} className="animate-spin" />
+          ) : added ? (
+            <Check size={16} />
+          ) : (
+            <Plus size={18} strokeWidth={2.5} />
+          )}
         </button>
       </div>
     </motion.div>
